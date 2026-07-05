@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ceyhun Topcu — full-stack engineer</title>
+    <meta
+      name="description"
+      content="Ceyhun Topcu is a full-stack software engineer in Montréal, building Planned — the AI operating system for corporate events."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Ceyhun Topcu — full-stack engineer" />
+    <meta
+      property="og:description"
+      content="Full-stack software engineer in Montréal, building Planned. Previously Botpress."
+    />
+    <meta property="og:url" content="https://ceyhuntopcu.github.io" />
+    <meta name="twitter:card" content="summary" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          var theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.dataset.theme = theme;
+          var h = new Date().getHours();
+          document.documentElement.dataset.daypart =
+            h >= 5 && h < 8 ? "dawn" : h < 17 ? "day" : h < 21 ? "dusk" : "night";
+        } catch (e) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
