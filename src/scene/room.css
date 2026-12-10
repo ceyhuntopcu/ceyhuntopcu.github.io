@@ -181,3 +181,13 @@
     animation: none;
   }
 }
+
+.room-note-in {
+  animation: room-note-in 160ms ease-out;
+}
+@keyframes room-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

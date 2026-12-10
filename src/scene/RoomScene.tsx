@@ -56,7 +56,6 @@ function Room2D({ light, snow, selected, onSelect, onOpen }: RoomSceneProps) {
       className="room relative aspect-[740/720] w-full"
       data-light={light}
       data-snow={snow}
-      onMouseLeave={() => onSelect(null)}
       onClick={(e) => (e.target as Element).closest(".room-art") && onSelect(null)}
     >
       {/* static art from our own generator, no user input */}
@@ -70,8 +69,7 @@ function Room2D({ light, snow, selected, onSelect, onOpen }: RoomSceneProps) {
             type="button"
             aria-label={`${o.name}: ${o.kicker}`}
             aria-pressed={active}
-            onClick={() => onSelect(o.id)}
-            onMouseEnter={() => onSelect(o.id)}
+            onClick={() => onSelect(o.id === selected ? null : o.id)}
             className="absolute grid size-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-full"
             style={{ left: `${o.pin.left}%`, top: `${o.pin.top}%` }}
           >
@@ -103,7 +101,7 @@ export function RoomScene(props: RoomSceneProps) {
 
   return (
     <Suspense fallback={<Room2D {...props} />}>
-      <div className="room relative aspect-[740/720] w-full" onMouseLeave={() => props.onSelect(null)}>
+      <div className="room relative aspect-[740/720] w-full">
         <Room3D {...props} />
       </div>
     </Suspense>

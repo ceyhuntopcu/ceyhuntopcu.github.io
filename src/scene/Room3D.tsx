@@ -1,6 +1,6 @@
-import { Html, OrthographicCamera } from "@react-three/drei";
+import { OrthographicCamera } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useMemo, useRef, type ReactNode } from "react";
+import { useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import * as THREE from "three";
 import { roomObjects, type PanelId, type RoomObjectId } from "../content/room";
 import type { Light } from "./light";
@@ -102,20 +102,23 @@ function Ball({ c, r, color, glow, scale }: { c: V3; r: number; scale?: V3 } & M
   );
 }
 
-/** Makes everything inside select an object on hover or click. */
-function Hit({ id, onSelect, children }: { id: RoomObjectId; onSelect: (id: RoomObjectId | null) => void; children: ReactNode }) {
-  const pick = (e: ThreeEvent<PointerEvent | MouseEvent>) => {
-    e.stopPropagation();
-    onSelect(id);
-  };
+/** Hover marks an object, a click selects it. */
+function Hit({ id, onSelect, onHover, children }: { id: RoomObjectId; onSelect: (id: RoomObjectId | null) => void; onHover: (id: RoomObjectId | null) => void; children: ReactNode }) {
   return (
     <group
-      onClick={pick}
-      onPointerOver={(e) => {
-        pick(e);
+      onClick={(e: ThreeEvent<MouseEvent>) => {
+        e.stopPropagation();
+        onSelect(id);
+      }}
+      onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+        e.stopPropagation();
+        onHover(id);
         document.body.style.cursor = "pointer";
       }}
-      onPointerOut={() => (document.body.style.cursor = "")}
+      onPointerOut={() => {
+        onHover(null);
+        document.body.style.cursor = "";
+      }}
     >
       {children}
     </group>
@@ -230,13 +233,17 @@ function Cat() {
 }
 
 /** Isometric-ish camera that drifts a little with the pointer. */
-function CameraRig() {
+function CameraRig({ still }: { still: boolean }) {
   const { size, camera, pointer } = useThree();
   const target = useMemo(() => new THREE.Vector3(5, 2.9, 5), []);
+  const rest = useRef({ x: 0, y: 0 });
   useFrame(() => {
     const cam = camera as THREE.OrthographicCamera;
     cam.zoom = size.width / 15.5;
-    cam.position.lerp(new THREE.Vector3(19 + pointer.x * 1.6, 14.5 + pointer.y * 0.8, 19 - pointer.x * 1.6), 0.05);
+    // hold still while a note is open so things don't slide out from under the cursor
+    if (!still) rest.current = { x: pointer.x, y: pointer.y };
+    const { x, y } = rest.current;
+    cam.position.lerp(new THREE.Vector3(19 + x * 0.9, 14.5 + y * 0.45, 19 - x * 0.9), 0.04);
     cam.lookAt(target);
     cam.updateProjectionMatrix();
   });
@@ -251,16 +258,43 @@ interface Room3DProps {
   onOpen: (panel: PanelId) => void;
 }
 
-function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
+type Spots = MutableRefObject<Map<string, HTMLElement>>;
+
+interface SceneProps extends Room3DProps {
+  onHover: (id: RoomObjectId | null) => void;
+  spots: Spots;
+}
+
+/** Pins the DOM overlay (dots and note) to their 3D anchors every frame. */
+function Tracker({ spots }: { spots: Spots }) {
+  const { camera, size } = useThree();
+  const v = useMemo(() => new THREE.Vector3(), []);
+  useFrame(() => {
+    for (const o of roomObjects) {
+      v.set(...at(o.anchor)).project(camera);
+      const x = ((v.x + 1) / 2) * size.width;
+      const y = ((1 - v.y) / 2) * size.height;
+      for (const key of [o.id, `note:${o.id}`]) {
+        const el = spots.current.get(key);
+        if (!el) continue;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.visibility = "visible";
+      }
+    }
+  });
+  return null;
+}
+
+function Scene({ light, snow, selected, onSelect, onHover, spots }: SceneProps) {
   const c = PALETTES[light];
   const night = light === "night";
-  const current = roomObjects.find((o) => o.id === selected);
-  const flip = (current?.pin.left ?? 0) > 55;
 
   return (
     <>
       <OrthographicCamera makeDefault position={[19, 14.5, 19]} near={0.1} far={100} />
-      <CameraRig />
+      <CameraRig still={selected !== null} />
+      <Tracker spots={spots} />
       <ambientLight intensity={c.ambient} color="#ffd9b8" />
       <hemisphereLight args={["#ffcf9e", "#3a2418", night ? 0.6 : 0.4]} />
       <directionalLight
@@ -287,7 +321,7 @@ function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
       <B p={[0, 0, 2.2]} s={[0.07, 10, 0.15]} color={c.rail} />
 
       {/* window, city and curtains */}
-      <Hit id="window" onSelect={onSelect}>
+      <Hit id="window" onSelect={onSelect} onHover={onHover}>
         <B p={[0, 6.2, 2.6]} s={[0.05, 3.2, 3.6]} color="#5a3a28" />
         <B p={[0.02, 6.4, 2.8]} s={[0.04, 2.8, 3.2]} color={c.sky} glow={0.6} />
         {([[6.4, 7.0, 4.0], [7.0, 7.5, 4.7], [7.5, 8.2, 3.7], [8.2, 8.7, 4.4], [8.7, 9.2, 3.5]] as V3[]).map(([y0, y1, h]) => (
@@ -321,7 +355,7 @@ function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
       <B p={[4.42, 0.1, 5.26]} s={[0.55, 0.4, 0.12]} color="#c9776a" />
 
       {/* corkboard */}
-      <Hit id="projects" onSelect={onSelect}>
+      <Hit id="projects" onSelect={onSelect} onHover={onHover}>
         <B p={[7.6, 0, 3.2]} s={[2.2, 0.06, 2.6]} color="#6b4630" />
         <B p={[7.72, 0, 3.32]} s={[1.96, 0.09, 2.36]} color="#b5875a" />
         {([[7.85, 4.4, "#e8c27a"], [8.5, 4.55, "#a7b4d6"], [9.1, 4.2, "#8fb38f"], [8.05, 3.5, "#d9a0a0"]] as [number, number, string][]).map(([x, z, col]) => (
@@ -343,7 +377,7 @@ function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
       <Books />
 
       {/* cabinet, turntable, candle */}
-      <Hit id="music" onSelect={onSelect}>
+      <Hit id="music" onSelect={onSelect} onHover={onHover}>
         <B p={[0.02, 3.2, 0]} s={[1.9, 2.6, 2.0]} color="#6b4630" />
         <B p={[0.3, 3.5, 2.0]} s={[1.4, 2.0, 0.28]} color="#e9dcc7" />
         <Cyl c={[1.0, 4.4]} r={0.75} h={0.04} z={2.28} color="#141010" />
@@ -362,7 +396,7 @@ function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
       <B p={[2.6, 0.7, 2.7]} s={[0.1, 0.1, 1.2]} color="#e9dcc7" />
       <Cyl c={[2.65, 0.75]} r={0.42} top={0.24} h={0.45} z={3.7} color="#f5b461" glow={c.lamp > 0 ? 1.2 : 0} />
 
-      <Hit id="monitor" onSelect={onSelect}>
+      <Hit id="monitor" onSelect={onSelect} onHover={onHover}>
         <B p={[4.5, 0.4, 2.6]} s={[0.6, 0.4, 0.1]} color="#2a1d18" />
         <B p={[4.7, 0.5, 2.7]} s={[0.2, 0.2, 0.6]} color="#2a1d18" />
         <B p={[3.4, 0.5, 3.2]} s={[3.0, 0.15, 1.8]} color="#2a1d18" />
@@ -375,7 +409,7 @@ function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
       <Cyl c={[6.35, 1.2]} r={0.2} h={0.5} z={2.6} color="#d9a0a0" />
 
       {/* suitcase */}
-      <Hit id="travel" onSelect={onSelect}>
+      <Hit id="travel" onSelect={onSelect} onHover={onHover}>
         <B p={[8.1, 0.5, 0]} s={[1.3, 0.75, 2.1]} color="#c9776a" />
         <B p={[8.55, 0.75, 2.1]} s={[0.4, 0.2, 0.3]} color="#5e3e28" />
         <B p={[8.3, 1.25, 1.1]} s={[0.32, 0.02, 0.32]} color="#fbf6ec" />
@@ -391,20 +425,20 @@ function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
       </mesh>
 
       {/* side table and phone */}
-      <B p={[0.6, 7.4, 0]} s={[1.0, 1.0, 1.5]} color="#7a5236" />
-      <Hit id="contact" onSelect={onSelect}>
+      <Hit id="contact" onSelect={onSelect} onHover={onHover}>
+        <B p={[0.6, 7.4, 0]} s={[1.0, 1.0, 1.5]} color="#7a5236" />
         <B p={[0.8, 7.6, 1.5]} s={[0.6, 0.55, 0.25]} color="#c9776a" />
         <B p={[0.82, 7.55, 1.75]} s={[0.56, 0.15, 0.12]} color="#2a1d18" />
       </Hit>
 
       {/* beanbag, blanket, cat */}
-      <Ball c={[3.0, 6.6, 0.5]} r={1} scale={[1.35, 1.15, 0.62]} color={c.bean} />
-      <Ball c={[3.05, 6.75, 0.62]} r={1} scale={[1.1, 0.95, 0.5]} color={c.blanket} />
-      <Hit id="cat" onSelect={onSelect}>
+      <Hit id="cat" onSelect={onSelect} onHover={onHover}>
+        <Ball c={[3.0, 6.6, 0.5]} r={1} scale={[1.35, 1.15, 0.62]} color={c.bean} />
+        <Ball c={[3.05, 6.75, 0.62]} r={1} scale={[1.1, 0.95, 0.5]} color={c.blanket} />
         <Cat />
       </Hit>
 
-      <Hit id="sports" onSelect={onSelect}>
+      <Hit id="sports" onSelect={onSelect} onHover={onHover}>
         <Ball c={[9.0, 3.6, 0.65]} r={0.65} color="#d9783a" />
       </Hit>
 
@@ -414,48 +448,65 @@ function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
       <Ball c={[0.55, 9.25, 1.95]} r={0.38} color="#7fb07a" />
       <Ball c={[0.85, 9.6, 2.05]} r={0.32} color="#4f7f4a" />
 
-      {/* pins and the note */}
-      {roomObjects.map((o) => {
-        const active = o.id === selected;
-        return (
-          <Html key={o.id} position={at(o.anchor)} center zIndexRange={[20, 10]}>
-            <button
-              type="button"
-              aria-label={`${o.name}: ${o.kicker}`}
-              aria-pressed={active}
-              onClick={() => onSelect(o.id)}
-              onMouseEnter={() => onSelect(o.id)}
-              className="grid size-11 cursor-pointer place-items-center rounded-full"
-            >
-              <span className={`room-pin-dot block rounded-full border-2 border-[#2a1d18] transition-all ${active ? "size-[18px] bg-honey" : "size-3 bg-paper"}`} />
-            </button>
-          </Html>
-        );
-      })}
-      {current && (
-        <Html position={at(current.anchor)} zIndexRange={[30, 21]}>
-          <div style={{ transform: flip ? "translate(calc(-100% - 26px), -24px)" : "translate(26px, -24px)" }}>
-            <ObjectNote object={current} onOpen={onOpen} className="w-[252px]" />
-          </div>
-        </Html>
-      )}
     </>
   );
 }
 
 /** The desktop room: real 3D, lit by Montréal time, drifting with the pointer. */
 export default function Room3D(props: Room3DProps) {
+  const { selected, onSelect, onOpen } = props;
+  const [hovered, setHovered] = useState<RoomObjectId | null>(null);
+  const spots = useRef(new Map<string, HTMLElement>());
+  const track = (key: string) => (el: HTMLElement | null) => {
+    if (el) spots.current.set(key, el);
+    else spots.current.delete(key);
+  };
+  const current = roomObjects.find((o) => o.id === selected);
+  const flip = (current?.pin.left ?? 0) > 55;
+
   return (
-    <Canvas
-      shadows
-      dpr={[1, 2]}
-      gl={{ antialias: true }}
-      onPointerMissed={() => {
-        document.body.style.cursor = "";
-        props.onSelect(null);
-      }}
-    >
-      <Scene {...props} />
-    </Canvas>
+    <div className="relative h-full w-full">
+      <Canvas
+        shadows
+        dpr={[1, 2]}
+        gl={{ antialias: true }}
+        onPointerMissed={() => {
+          document.body.style.cursor = "";
+          onSelect(null);
+        }}
+      >
+        <Scene {...props} onHover={setHovered} spots={spots} />
+      </Canvas>
+
+      {roomObjects.map((o) => {
+        const active = o.id === selected || o.id === hovered;
+        return (
+          <button
+            key={o.id}
+            ref={track(o.id)}
+            type="button"
+            aria-label={`${o.name}: ${o.kicker}`}
+            aria-pressed={o.id === selected}
+            onClick={() => onSelect(o.id === selected ? null : o.id)}
+            onMouseEnter={() => setHovered(o.id)}
+            onMouseLeave={() => setHovered(null)}
+            className="invisible absolute z-10 grid size-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-full"
+          >
+            <span className={`room-pin-dot block rounded-full border-2 border-[#2a1d18] transition-all duration-150 ${active ? "size-[18px] bg-honey" : "size-3 bg-paper"}`} />
+          </button>
+        );
+      })}
+
+      {current && (
+        <div
+          key={current.id}
+          ref={track(`note:${current.id}`)}
+          className="invisible absolute z-20"
+          style={{ transform: flip ? "translate(calc(-100% - 26px), -24px)" : "translate(26px, -24px)" }}
+        >
+          <ObjectNote object={current} onOpen={onOpen} className="room-note-in w-[252px]" />
+        </div>
+      )}
+    </div>
   );
 }
