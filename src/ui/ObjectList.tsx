@@ -1,8 +1,8 @@
 import { roomObjects, type RoomObjectId } from "../content/room";
 
 interface ObjectListProps {
-  selected: RoomObjectId;
-  onSelect: (id: RoomObjectId) => void;
+  selected: RoomObjectId | null;
+  onSelect: (id: RoomObjectId | null) => void;
   /** "grid" beside the room on desktop, "chips" under it on phones */
   variant: "grid" | "chips";
 }

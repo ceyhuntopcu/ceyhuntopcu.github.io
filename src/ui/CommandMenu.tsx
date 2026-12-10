@@ -77,7 +77,12 @@ export function CommandMenu({ open, onClose, commands }: CommandMenuProps) {
             setActive(0);
           }}
           onKeyDown={onKeyDown}
-          placeholder="Where to? Try “cat” or “email”"
+          placeholder="Where to? Try “cat” or “music”"
+          autoComplete="off"
+          name="room-search"
+          spellCheck={false}
+          data-1p-ignore
+          data-lpignore="true"
           aria-label="Search the room"
           role="combobox"
           aria-expanded="true"
@@ -88,7 +93,7 @@ export function CommandMenu({ open, onClose, commands }: CommandMenuProps) {
         <kbd className="rounded-lg border border-ink/20 px-2 py-1 text-xs font-extrabold text-ink-faint">esc</kbd>
       </div>
 
-      <ul id="command-list" role="listbox" className="flex max-h-[380px] flex-col gap-0.5 overflow-y-auto p-2">
+      <ul id="command-list" role="listbox" className="scroll-soft flex max-h-[380px] flex-col gap-0.5 overflow-y-auto p-2">
         {GROUPS.map((group) => {
           const items = matches.filter((c) => c.group === group);
           if (!items.length) return null;

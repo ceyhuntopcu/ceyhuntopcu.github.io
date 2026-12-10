@@ -103,7 +103,7 @@ function Ball({ c, r, color, glow, scale }: { c: V3; r: number; scale?: V3 } & M
 }
 
 /** Makes everything inside select an object on hover or click. */
-function Hit({ id, onSelect, children }: { id: RoomObjectId; onSelect: (id: RoomObjectId) => void; children: ReactNode }) {
+function Hit({ id, onSelect, children }: { id: RoomObjectId; onSelect: (id: RoomObjectId | null) => void; children: ReactNode }) {
   const pick = (e: ThreeEvent<PointerEvent | MouseEvent>) => {
     e.stopPropagation();
     onSelect(id);
@@ -246,16 +246,16 @@ function CameraRig() {
 interface Room3DProps {
   light: Light;
   snow: boolean;
-  selected: RoomObjectId;
-  onSelect: (id: RoomObjectId) => void;
+  selected: RoomObjectId | null;
+  onSelect: (id: RoomObjectId | null) => void;
   onOpen: (panel: PanelId) => void;
 }
 
 function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
   const c = PALETTES[light];
   const night = light === "night";
-  const current = roomObjects.find((o) => o.id === selected) ?? roomObjects[0];
-  const flip = current.pin.left > 55;
+  const current = roomObjects.find((o) => o.id === selected);
+  const flip = (current?.pin.left ?? 0) > 55;
 
   return (
     <>
@@ -432,11 +432,13 @@ function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
           </Html>
         );
       })}
-      <Html position={at(current.anchor)} zIndexRange={[30, 21]}>
-        <div style={{ transform: flip ? "translate(calc(-100% - 26px), -24px)" : "translate(26px, -24px)" }}>
-          <ObjectNote object={current} onOpen={onOpen} className="w-[252px]" />
-        </div>
-      </Html>
+      {current && (
+        <Html position={at(current.anchor)} zIndexRange={[30, 21]}>
+          <div style={{ transform: flip ? "translate(calc(-100% - 26px), -24px)" : "translate(26px, -24px)" }}>
+            <ObjectNote object={current} onOpen={onOpen} className="w-[252px]" />
+          </div>
+        </Html>
+      )}
     </>
   );
 }
@@ -444,7 +446,15 @@ function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
 /** The desktop room: real 3D, lit by Montréal time, drifting with the pointer. */
 export default function Room3D(props: Room3DProps) {
   return (
-    <Canvas shadows dpr={[1, 2]} gl={{ antialias: true }} onPointerMissed={() => (document.body.style.cursor = "")}>
+    <Canvas
+      shadows
+      dpr={[1, 2]}
+      gl={{ antialias: true }}
+      onPointerMissed={() => {
+        document.body.style.cursor = "";
+        props.onSelect(null);
+      }}
+    >
       <Scene {...props} />
     </Canvas>
   );

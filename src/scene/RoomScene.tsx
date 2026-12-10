@@ -10,8 +10,8 @@ const Room3D = lazy(() => import("./Room3D"));
 interface RoomSceneProps {
   light: Light;
   snow: boolean;
-  selected: RoomObjectId;
-  onSelect: (id: RoomObjectId) => void;
+  selected: RoomObjectId | null;
+  onSelect: (id: RoomObjectId | null) => void;
   onOpen: (panel: PanelId) => void;
 }
 
@@ -49,10 +49,16 @@ function notePosition(o: RoomObject): CSSProperties {
 
 /** The flat room: SVG art, a pin per object, and a note for the selected one. */
 function Room2D({ light, snow, selected, onSelect, onOpen }: RoomSceneProps) {
-  const current = roomObjects.find((o) => o.id === selected) ?? roomObjects[0];
+  const current = roomObjects.find((o) => o.id === selected);
 
   return (
-    <div className="room relative aspect-[740/720] w-full" data-light={light} data-snow={snow}>
+    <div
+      className="room relative aspect-[740/720] w-full"
+      data-light={light}
+      data-snow={snow}
+      onMouseLeave={() => onSelect(null)}
+      onClick={(e) => (e.target as Element).closest(".room-art") && onSelect(null)}
+    >
       {/* static art from our own generator, no user input */}
       <div className="room-art absolute inset-0" dangerouslySetInnerHTML={{ __html: roomSvg }} />
 
@@ -78,12 +84,14 @@ function Room2D({ light, snow, selected, onSelect, onOpen }: RoomSceneProps) {
         );
       })}
 
-      <ObjectNote
-        object={current}
-        onOpen={onOpen}
-        className="absolute z-10 hidden w-[252px] lg:flex"
-        style={notePosition(current)}
-      />
+      {current && (
+        <ObjectNote
+          object={current}
+          onOpen={onOpen}
+          className="absolute z-10 hidden w-[252px] lg:flex"
+          style={notePosition(current)}
+        />
+      )}
     </div>
   );
 }
@@ -95,7 +103,7 @@ export function RoomScene(props: RoomSceneProps) {
 
   return (
     <Suspense fallback={<Room2D {...props} />}>
-      <div className="room relative aspect-[740/720] w-full">
+      <div className="room relative aspect-[740/720] w-full" onMouseLeave={() => props.onSelect(null)}>
         <Room3D {...props} />
       </div>
     </Suspense>
