@@ -34,7 +34,7 @@ export const roomObjects: RoomObject[] = [
     id: "monitor",
     name: "Monitor",
     kicker: "work",
-    body: "Where I've worked, plus an AI twin of me you can ask anything.",
+    body: "Where I've worked and what I build there.",
     pin: { left: 70.1, top: 26.7 },
     anchor: [4.9, 0.6, 5.2],
     dot: "#f1d6ad",

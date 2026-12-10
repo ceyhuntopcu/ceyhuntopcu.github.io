@@ -8,7 +8,6 @@ import { useMontrealTime } from "./scene/useMontrealTime";
 import { CommandMenu, type Command } from "./ui/CommandMenu";
 import { ContactPanel } from "./ui/ContactPanel";
 import { Header } from "./ui/Header";
-import { NowPlaying } from "./ui/NowPlaying";
 import { ObjectList } from "./ui/ObjectList";
 import { Panel } from "./ui/Panel";
 import { ProjectsPanel } from "./ui/ProjectsPanel";
@@ -44,7 +43,6 @@ export default function App() {
     const look = (id: RoomObjectId) => () => setSelected(id);
     const list: Command[] = [
       { group: "go to", label: "Work", hint: "the monitor", run: () => setPanel("work") },
-      { group: "do something", label: "Ask my AI twin", hint: "on the monitor", run: () => setPanel("work") },
       { group: "go to", label: "Projects", hint: "the corkboard", run: () => setPanel("projects") },
       { group: "go to", label: "Say hi", hint: "the phone", run: () => setPanel("contact") },
       { group: "go to", label: "Music", hint: "the turntable", run: look("music") },
@@ -86,7 +84,6 @@ export default function App() {
             <p className="font-hand text-[22px] font-bold leading-none text-latte">poke around my room ↘</p>
             <ObjectList variant="grid" selected={selected} onSelect={setSelected} />
           </div>
-          <NowPlaying />
         </section>
 
         <section aria-label="My room" className="flex min-w-0 flex-col gap-3">
