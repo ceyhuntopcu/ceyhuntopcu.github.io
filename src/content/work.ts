@@ -20,7 +20,7 @@ export const work: WorkEntry[] = [
     highlights: [
       "Building the new AI-native V2 web app end to end, replacing the legacy frontend with a redesigned, faster experience.",
       "Developing the in-app AI agent: tool calling, retrieval, and prompt and evaluation workflows that improve answer quality and speed.",
-      "Shipping internal automation tools for the Customer Success team, cutting manual work across onboarding and account operations.",
+      "Shipping checklists and automation tools used by both clients and the Customer Success team, cutting manual work across onboarding and account operations.",
       "Working across the whole stack: database schema and migrations, backend APIs, frontend UI and agent orchestration.",
     ],
     tech: "TypeScript · React · Next.js · tRPC · PostgreSQL · Drizzle · LangChain · Temporal · Vercel",
@@ -32,9 +32,9 @@ export const work: WorkEntry[] = [
     period: "may 2025 — may 2026",
     summary: "A Series B agentic AI startup for building and running chatbots at scale.",
     highlights: [
-      "Designed and built a brand-new Integrations Hub from scratch: discover, install and configure third-party integrations.",
-      "Built the Get Started onboarding checklist, improving activation and time to first bot.",
-      "Built Vibe-Coder, an internal Claude-powered tool that deploys production bots through conversation, with a live-preview editor and a self-correcting deploy pipeline.",
+      "Designed and built a brand-new Integrations Hub from scratch, now where every Botpress user discovers, installs and configures integrations.",
+      "Built the Get Started onboarding checklist shown to every new sign-up, improving activation and time to first bot.",
+      "Built Vibe-Coder, a Claude-powered tool that deploys production bots through conversation, used internally to ship agents and by the sales team for demos.",
       "Shipped Pipedrive and Chatwoot integrations so customers can connect their bots to outside tools.",
       "Built client-facing AI agents and joined customer calls to gather requirements and debug issues.",
     ],
