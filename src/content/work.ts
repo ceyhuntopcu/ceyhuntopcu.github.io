@@ -35,7 +35,7 @@ export const work: WorkEntry[] = [
       "Designed and built a brand-new Integrations Hub from scratch: discover, install and configure third-party integrations.",
       "Built the Get Started onboarding checklist, improving activation and time to first bot.",
       "Built Vibe-Coder, an internal Claude-powered tool that deploys production bots through conversation, with a live-preview editor and a self-correcting deploy pipeline.",
-      "Shipped Pipedrive and Chatwoot integrations and a redesigned Workflow Hub in the Studio IDE.",
+      "Shipped Pipedrive and Chatwoot integrations so customers can connect their bots to outside tools.",
       "Built client-facing AI agents and joined customer calls to gather requirements and debug issues.",
     ],
     tech: "TypeScript · React · Next.js · Node.js · Express · Tailwind CSS · PostgreSQL · Docker",
