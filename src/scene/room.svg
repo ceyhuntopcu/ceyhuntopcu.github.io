@@ -305,7 +305,6 @@
 <polygon points="534.5,337.0 548.4,345.0 548.4,325.0 534.5,317.0" fill="#c98d8d"/>
 <path class="steam s0" d="M544.4 315.0 q-5 -9 0 -16 q5 -7 0 -15" style="stroke:var(--r-steam)" stroke-width="2" fill="none" stroke-linecap="round"/>
 <path class="steam s1" d="M552.4 313.0 q-5 -9 0 -16 q5 -7 0 -15" style="stroke:var(--r-steam)" stroke-width="2" fill="none" stroke-linecap="round"/>
-<ellipse cx="531.1" cy="355.0" rx="17" ry="9" fill="#9cc5a1"/><circle cx="525.1" cy="354.0" r="2.2" fill="#2a1d18"/><circle cx="537.1" cy="354.0" r="2.2" fill="#2a1d18"/>
 <polygon points="633.3,378.0 678.3,404.0 652.3,419.0 607.3,393.0" fill="#c9776a"/>
 <polygon points="678.3,488.0 652.3,503.0 652.3,419.0 678.3,404.0" fill="#a65f55"/>
 <polygon points="607.3,477.0 652.3,503.0 652.3,419.0 607.3,393.0" fill="#b86a60"/>

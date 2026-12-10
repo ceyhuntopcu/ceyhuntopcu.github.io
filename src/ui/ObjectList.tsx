@@ -7,14 +7,13 @@ interface ObjectListProps {
   variant: "grid" | "chips";
 }
 
-const listed = roomObjects.filter((o) => o.id !== "window");
 
 /** Every clickable thing in the room, as plain buttons. */
 export function ObjectList({ selected, onSelect, variant }: ObjectListProps) {
   if (variant === "chips") {
     return (
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {listed.map((o) => {
+        {roomObjects.map((o) => {
           const active = o.id === selected;
           return (
             <button
@@ -36,7 +35,7 @@ export function ObjectList({ selected, onSelect, variant }: ObjectListProps) {
 
   return (
     <div className="grid grid-cols-2 gap-2">
-      {listed.map((o) => {
+      {roomObjects.map((o) => {
         const active = o.id === selected;
         return (
           <button

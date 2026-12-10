@@ -5,7 +5,6 @@
 export type RoomObjectId =
   | "monitor"
   | "projects"
-  | "games"
   | "music"
   | "travel"
   | "sports"
@@ -50,15 +49,6 @@ export const roomObjects: RoomObject[] = [
     anchor: [8.7, 0, 6.0],
     dot: "#b5875a",
     action: { label: "Look at the board", panel: "projects" },
-  },
-  {
-    id: "games",
-    name: "Controller",
-    kicker: "games",
-    body: "Rainbow Six Siege, Rocket League and CS2, depending on the night.",
-    pin: { left: 71.8, top: 46.2 },
-    anchor: [6.6, 1.95, 3.2],
-    dot: "#9cc5a1",
   },
   {
     id: "music",

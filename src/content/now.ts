@@ -4,8 +4,6 @@
 export const now = {
   updated: "july 2026",
   items: [
-    { label: "playing", value: "Rainbow Six Siege & Rocket League & CS2" },
-    { label: "watching", value: "Person of Interest" },
     { label: "listening", value: "Mainly house music" },
     { label: "moving", value: "Basketball, Table Tennis, Running, Padel" },
   ],

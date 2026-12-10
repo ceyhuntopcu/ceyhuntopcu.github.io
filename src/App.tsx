@@ -45,7 +45,6 @@ export default function App() {
       { group: "go to", label: "Work", hint: "the monitor", run: () => setPanel("work") },
       { group: "go to", label: "Projects", hint: "the corkboard", run: () => setPanel("projects") },
       { group: "go to", label: "Say hi", hint: "the phone", run: () => setPanel("contact") },
-      { group: "go to", label: "Games", hint: "the controller", run: look("games") },
       { group: "go to", label: "Music", hint: "the turntable", run: look("music") },
       { group: "go to", label: "Travel", hint: "the suitcase", run: look("travel") },
       { group: "go to", label: "Sports", hint: "the basketball", run: look("sports") },

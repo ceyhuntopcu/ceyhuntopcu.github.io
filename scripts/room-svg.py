@@ -128,14 +128,12 @@ poly([P(3.52,0.66,3.3),P(6.28,0.66,3.3),P(6.28,0.66,4.9),P(3.52,0.66,4.9)],C("sc
 for (x0,z0,x1,col) in [(3.7,4.45,5.2,"#c9776a"),(4.6,4.0,6.1,"#8a5d3d"),(3.7,3.5,5.4,"#c9776a")]:
     poly([P(x0,0.67,z0),P(x1,0.67,z0),P(x1,0.67,z0+0.28),P(x0,0.67,z0+0.28)],col,' opacity="0.6"')
 pin("monitor",4.9,0.6,5.2)
-# keyboard, mug with steam, controller, succulent
+# keyboard and mug with steam
 box(3.9,1.3,2.6,1.9,0.55,0.08,"#e9dcc7","#cdbfa8","#dccfb8")
 box(6.15,1.0,2.6,0.4,0.4,0.5,"#d9a0a0","#b07a7a","#c98d8d")
 a,b=P(6.35,1.2,3.15)
 o.append(f'<path class="steam s0" d="M{a-4:.1f} {b:.1f} q-5 -9 0 -16 q5 -7 0 -15" style="stroke:var(--r-steam)" stroke-width="2" fill="none" stroke-linecap="round"/>')
 o.append(f'<path class="steam s1" d="M{a+4:.1f} {b-2:.1f} q-5 -9 0 -16 q5 -7 0 -15" style="stroke:var(--r-steam)" stroke-width="2" fill="none" stroke-linecap="round"/>')
-a,b=P(6.6,1.95,2.65); o.append(f'<ellipse cx="{a:.1f}" cy="{b:.1f}" rx="17" ry="9" fill="#9cc5a1"/><circle cx="{a-6:.1f}" cy="{b-1:.1f}" r="2.2" fill="#2a1d18"/><circle cx="{a+6:.1f}" cy="{b-1:.1f}" r="2.2" fill="#2a1d18"/>')
-pin("games",6.6,1.95,3.2)
 # suitcase
 box(8.1,0.5,0,1.3,0.75,2.1,"#c9776a","#a65f55","#b86a60")
 box(8.55,0.75,2.1,0.4,0.2,0.3,"#5e3e28","#4a2f1e","#553722")

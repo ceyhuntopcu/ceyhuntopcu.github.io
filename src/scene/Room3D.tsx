@@ -373,9 +373,6 @@ function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
         <B p={[3.9, 1.3, 2.6]} s={[1.9, 0.55, 0.08]} color="#e9dcc7" />
       </Hit>
       <Cyl c={[6.35, 1.2]} r={0.2} h={0.5} z={2.6} color="#d9a0a0" />
-      <Hit id="games" onSelect={onSelect}>
-        <Ball c={[6.6, 1.95, 2.7]} r={1} scale={[0.42, 0.28, 0.11]} color="#9cc5a1" />
-      </Hit>
 
       {/* suitcase */}
       <Hit id="travel" onSelect={onSelect}>
