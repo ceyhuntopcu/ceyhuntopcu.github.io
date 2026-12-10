@@ -58,3 +58,8 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+dialog::backdrop {
+  background: rgb(19 13 11 / 0.72);
+  backdrop-filter: blur(4px);
+}

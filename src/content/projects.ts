@@ -1,27 +1,58 @@
 export interface Project {
   name: string;
+  /** handwritten caption on the polaroid */
+  caption: string;
   description: string;
+  /** shown once someone swipes right */
+  story: string;
   tech: string;
-  url?: string;
+  repo?: string;
+  /** polaroid photo tint until the real clip is in */
+  tint: string;
 }
 
 export const projects: Project[] = [
   {
+    name: "Ledger",
+    caption: "where my money goes",
+    description:
+      "My own expense tracker. It reads Wealthsimple and Scotiabank statements, sorts every purchase, and checks my paycheck split against what I actually spent.",
+    story: "Built because no budgeting app understood Canadian bank exports. It parses CSV and PDF statements.",
+    tech: "Next.js · Neon Postgres · Drizzle · Auth.js · Vercel",
+    repo: "https://github.com/ceyhuntopcu/expense-tracker",
+    tint: "#9cc5a1",
+  },
+  {
+    name: "The Art Library",
+    caption: "art you can borrow",
+    description:
+      "Rent or buy art from independent artists. Artists list work from their studio, and people borrow it for their walls.",
+    story: "Browse, rent, buy, save favourites and message artists, plus a studio for artists to manage rentals.",
+    tech: "Next.js · TypeScript",
+    repo: "https://github.com/ceyhuntopcu/the-art-library",
+    tint: "#e8c27a",
+  },
+  {
     name: "YATA",
+    caption: "yet another tinder app",
     description:
-      "Financial-awareness mobile app — swipe through your transactions Tinder-style, link banks with Plaid, and get nudged when a spending app opens. Includes a custom Android plugin for real-time foreground-app detection.",
+      "A money-awareness phone app. Swipe through your transactions Tinder-style and get a nudge when a spending app opens.",
+    story: "Includes a custom Android plugin that detects the foreground app in real time.",
     tech: "Ionic React · Capacitor · Java · Plaid",
+    repo: "https://github.com/AugustDG/yet-another-tinder-app",
+    tint: "#d9a0a0",
   },
   {
-    name: "OpusWeb",
+    name: "My setup",
+    caption: "where the code happens",
     description:
-      "ERP for a real translation-services company — client management, HR, project tracking, and automated invoicing on a microservices backend. Capstone project, shipped to BG Communications.",
-    tech: "Spring Boot · MS SQL Server · Docker",
-  },
-  {
-    name: "Butler",
-    description:
-      "Condo management for tenants and admins — reservations, finances, and real-time notifications with role-based, multi-tenant access control.",
-    tech: "MongoDB · Express · React · Node.js",
+      "The dotfiles behind my Mac: shell, prompt, terminal, editor, git and the coding-agent setup I use every day.",
+    story: "One command sets up a new Mac the way I like it.",
+    tech: "zsh · Starship · Ghostty · Zed · GNU Stow",
+    repo: "https://github.com/ceyhuntopcu/dotfiles",
+    tint: "#a7b4d6",
   },
 ];
+
+export const earlierProjects =
+  "Before these: OpusWeb, an ERP my capstone team shipped to a real translation company, and Butler, a condo management app for tenants and building admins.";
