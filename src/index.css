@@ -94,6 +94,12 @@ dialog::backdrop {
 .rise-in > :nth-child(5) {
   animation-delay: 300ms;
 }
+.rise-in > :nth-child(6) {
+  animation-delay: 380ms;
+}
+.rise-in > :nth-child(7) {
+  animation-delay: 460ms;
+}
 @keyframes rise-in {
   from {
     opacity: 0;

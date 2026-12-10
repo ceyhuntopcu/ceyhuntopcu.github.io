@@ -7,6 +7,8 @@ export interface Weather {
   tempC: number;
   /** a short sentence for the window note */
   line: string;
+  /** a few words for the intro's live line */
+  short: string;
 }
 
 // WMO weather codes, as Open-Meteo reports them
@@ -39,7 +41,7 @@ export function useMontrealWeather(): Weather | null {
         const { current } = (await res.json()) as { current: { temperature_2m: number; weather_code: number } };
         const kind = kindFor(current.weather_code);
         const tempC = Math.round(current.temperature_2m);
-        if (alive) setWeather({ kind, tempC, line: `Right now it's ${tempC}°C ${WORDS[kind]} out there.` });
+        if (alive) setWeather({ kind, tempC, line: `Right now it's ${tempC}°C ${WORDS[kind]} out there.`, short: `${tempC}°C ${WORDS[kind]} in Montréal` });
       } catch {
         // the window just falls back to the season
       }
