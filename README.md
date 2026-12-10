@@ -1,7 +1,7 @@
 # ceyhuntopcu.github.io
 
-Personal website — React + TypeScript + Vite + Tailwind CSS v4, deployed to
-GitHub Pages.
+Personal website — React + TypeScript + Vite + Tailwind CSS v4, hosted on
+Vercel.
 
 ## Develop
 
@@ -24,8 +24,9 @@ All copy lives in `src/content/` — no component changes needed:
 
 ## Deploy
 
-Pushes to `main` build and deploy via `.github/workflows/deploy.yml`.
-One-time setup: repo **Settings → Pages → Source → GitHub Actions**.
+Vercel builds every push: `main` goes to production, every pull request gets a
+preview URL. GitHub Actions (`.github/workflows/ci.yml`) runs typecheck, tests
+and build on pushes and pull requests.
 
 ## Details worth knowing
 
