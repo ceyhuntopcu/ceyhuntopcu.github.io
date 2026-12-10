@@ -35,7 +35,7 @@ export const work: WorkEntry[] = [
     highlights: [
       "Designed and built the Integrations Hub from scratch: the marketplace every Botpress user uses to find and install integrations.",
       "Built the Get Started onboarding flow shown to every new sign-up, guiding users to their first deployed bot.",
-      "Shipped Pipedrive and Chatwoot integrations, connecting customer bots to CRM and support platforms.",
+      "Shipped Pipedrive, Chatwoot and Apify integrations, connecting customer bots to CRM, support and web-scraping platforms.",
       "Delivered client-facing AI agents, working directly with customers to scope requirements and debug issues.",
       "Created Vibe-Coder, a Claude-powered coding agent that turns plain-English requests into deployed bots, used internally and by sales for demos.",
     ],
