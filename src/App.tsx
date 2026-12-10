@@ -119,15 +119,6 @@ export default function App() {
               </svg>
             </a>
           </div>
-          <p className="flex items-start gap-2.5 text-[15px] leading-snug text-latte">
-            <span className="relative mt-[7px] flex size-2 shrink-0" aria-hidden="true">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#8fb38f] opacity-60" />
-              <span className="relative inline-flex size-2 rounded-full bg-[#8fb38f]" />
-            </span>
-            <span>
-              <span className="font-bold text-cream">Right now:</span> building AI features at {job.name}
-            </span>
-          </p>
           <div className="hidden flex-col gap-2.5 lg:flex">
             <p className="font-hand text-[22px] font-bold leading-none text-latte">or poke around my room ↘</p>
             <ObjectList variant="grid" selected={selected} onSelect={setSelected} />
