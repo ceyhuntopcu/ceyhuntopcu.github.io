@@ -44,6 +44,7 @@ export const projects: Project[] = [
     tech: "Ionic React · Capacitor · Java · Plaid",
     repo: "https://github.com/AugustDG/yet-another-tinder-app",
     tint: "#d9a0a0",
+    clip: { video: "/clips/yata.webm", poster: "/clips/yata.jpg", shape: "phone" },
   },
   {
     name: "My setup",
