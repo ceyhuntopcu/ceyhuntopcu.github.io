@@ -1,16 +1,18 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { profile } from "./content/profile";
 import { roomObjects, type PanelId, type RoomObjectId } from "./content/room";
 import { isSnowSeason, lightFor, type Light } from "./scene/light";
 import { ObjectNote } from "./scene/ObjectNote";
 import { RoomScene } from "./scene/RoomScene";
 import { useMontrealTime } from "./scene/useMontrealTime";
+import { CommandMenu, type Command } from "./ui/CommandMenu";
 import { ContactPanel } from "./ui/ContactPanel";
 import { Header } from "./ui/Header";
 import { ObjectList } from "./ui/ObjectList";
 import { Panel } from "./ui/Panel";
 import { ProjectsPanel } from "./ui/ProjectsPanel";
-import { SayMyName } from "./ui/SayMyName";
+import { canSpeak, SayMyName, sayName } from "./ui/SayMyName";
+import { useCozySounds } from "./ui/useCozySounds";
 import { WorkPanel } from "./ui/WorkPanel";
 
 // ?light=night|golden|day previews the room at another time of day
@@ -22,12 +24,44 @@ export default function App() {
   const [selected, setSelected] = useState<RoomObjectId>("monitor");
   const [panel, setPanel] = useState<PanelId | null>(null);
   const current = roomObjects.find((o) => o.id === selected) ?? roomObjects[0];
+  const [menuOpen, setMenuOpen] = useState(false);
+  const sounds = useCozySounds();
   const close = () => setPanel(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setMenuOpen((o) => !o);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const commands = useMemo<Command[]>(() => {
+    const look = (id: RoomObjectId) => () => setSelected(id);
+    const list: Command[] = [
+      { group: "go to", label: "Work", hint: "the monitor", run: () => setPanel("work") },
+      { group: "go to", label: "Projects", hint: "the corkboard", run: () => setPanel("projects") },
+      { group: "go to", label: "Say hi", hint: "the phone", run: () => setPanel("contact") },
+      { group: "go to", label: "Games", hint: "the controller", run: look("games") },
+      { group: "go to", label: "Music", hint: "the turntable", run: look("music") },
+      { group: "go to", label: "Travel", hint: "the suitcase", run: look("travel") },
+      { group: "go to", label: "Sports", hint: "the basketball", run: look("sports") },
+      { group: "do something", label: "Copy my email", hint: "clipboard", run: () => void navigator.clipboard?.writeText(profile.email) },
+      { group: "do something", label: "Just the résumé", hint: "plain page", run: () => window.location.assign("/resume/") },
+      { group: "do something", label: sounds.on ? "Turn off cozy sounds" : "Turn on cozy sounds", hint: "wind + vinyl", run: sounds.toggle },
+      { group: "for fun", label: "Check on the cat", hint: "gently", run: look("cat") },
+    ];
+    if (canSpeak) list.push({ group: "for fun", label: "Say my name", hint: "jay-hoon", run: sayName });
+    return list;
+  }, [sounds.on, sounds.toggle]);
   const { current: job, previous } = profile.intro;
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header clock={time.clock} />
+      <Header clock={time.clock} soundOn={sounds.on} onToggleSound={sounds.toggle} onOpenMenu={() => setMenuOpen(true)} />
 
       <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-[minmax(0,1fr)] content-start items-start gap-6 px-4 pb-10 sm:px-8 lg:grid-cols-[minmax(0,520px)_minmax(0,760px)] lg:justify-between lg:gap-10 lg:px-14">
         <section className="flex min-w-0 flex-col gap-5 pt-2 lg:pt-10">
@@ -68,6 +102,7 @@ export default function App() {
         </section>
       </main>
 
+      <CommandMenu open={menuOpen} onClose={() => setMenuOpen(false)} commands={commands} />
       <Panel open={panel === "work"} onClose={close} kicker="ceyhun's screen" title="Work">
         <WorkPanel />
       </Panel>
