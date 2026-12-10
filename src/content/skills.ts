@@ -1,5 +1,5 @@
 export const summary =
-  "Full-stack engineer building AI-native products in TypeScript: currently the V2 web app and in-app AI agent at Planned, previously integrations, onboarding and AI tooling at Botpress. Comfortable owning features from database to UI and working directly with customers.";
+  "Full-stack engineer shipping product end to end in TypeScript. At Planned I build the attendee-facing event platform, checklists, email campaigns and AI features; before that, integrations, onboarding and AI tooling at Botpress. Comfortable owning features from database to UI.";
 
 export const skills: { label: string; items: string }[] = [
   { label: "Languages", items: "TypeScript, JavaScript, Python, Java, HTML, CSS" },
