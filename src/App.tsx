@@ -22,11 +22,16 @@ const LIGHTS: Light[] = ["night", "golden", "day"];
 export default function App() {
   const time = useMontrealTime();
   const [selected, setSelected] = useState<RoomObjectId>("monitor");
-  const [panel, setPanel] = useState<PanelId | null>(null);
+  // #projects or #projects/<slug> opens the corkboard straight away, so project pages can be shared
+  const [panel, setPanel] = useState<PanelId | null>(() => (window.location.hash.startsWith("#projects") ? "projects" : null));
+  const projectSlug = window.location.hash.match(/^#projects\/([\w-]+)/)?.[1];
   const current = roomObjects.find((o) => o.id === selected) ?? roomObjects[0];
   const [menuOpen, setMenuOpen] = useState(false);
   const sounds = useCozySounds();
-  const close = () => setPanel(null);
+  const close = () => {
+    setPanel(null);
+    if (window.location.hash) history.replaceState(null, "", window.location.pathname + window.location.search);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -107,7 +112,7 @@ export default function App() {
         <WorkPanel />
       </Panel>
       <Panel open={panel === "projects"} onClose={close} kicker="the corkboard" title="Things I made after work" tone="cocoa">
-        <ProjectsPanel />
+        <ProjectsPanel initial={projectSlug} />
       </Panel>
       <Panel open={panel === "contact"} onClose={close} kicker="the phone" title="Say hi">
         <ContactPanel />

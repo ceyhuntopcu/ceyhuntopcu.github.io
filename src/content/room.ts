@@ -44,7 +44,7 @@ export const roomObjects: RoomObject[] = [
     id: "projects",
     name: "Corkboard",
     kicker: "things I made",
-    body: "Polaroids of my side projects. Swipe through them.",
+    body: "Polaroids of my side projects. Each one opens with a demo and the full story.",
     pin: { left: 90.7, top: 31.1 },
     anchor: [8.7, 0, 6.0],
     dot: "#b5875a",
