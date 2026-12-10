@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ceyhun Topcu · CV</title>
+    <meta name="description" content="CV of Ceyhun Topcu, full-stack software engineer in Montréal." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,700&display=swap"
+    />
+    <!--
+      Source of truth for the downloadable CV. After editing, regenerate the PDF:
+      scripts/cv-pdf.sh
+    -->
+    <style>
+      @page {
+        size: letter;
+        margin: 0.3in 0.4in;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #ffffff;
+        color: #1a1a1a;
+        font: 8pt/1.18 "Inter", system-ui, sans-serif;
+      }
+      .page {
+        max-width: 8.5in;
+        margin: 0 auto;
+        padding: 0.42in 0.5in;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      h1 {
+        margin: 0;
+        font: 700 21pt/1.05 "Source Serif 4", Georgia, serif;
+        letter-spacing: -0.01em;
+      }
+      .contact {
+        margin-top: 4pt;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 9pt;
+        color: #444;
+        font-size: 8.2pt;
+      }
+      .contact span + span::before {
+        content: "|";
+        margin-right: 9pt;
+        color: #bbb;
+      }
+      h2 {
+        margin: 7pt 0 3pt;
+        padding-bottom: 2pt;
+        border-bottom: 1.2pt solid #1a1a1a;
+        font-size: 9pt;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      p {
+        margin: 0;
+      }
+      .skills {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0.5pt 12pt;
+        margin: 0;
+      }
+      .skills dt {
+        color: #333;
+      }
+      .skills dd {
+        margin: 0;
+      }
+      .role {
+        margin-top: 5pt;
+      }
+      .role-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12pt;
+        font-weight: 700;
+      }
+      .when {
+        font-weight: 400;
+        color: #444;
+        white-space: nowrap;
+      }
+      .where {
+        color: #555;
+        font-size: 7.7pt;
+      }
+      ul {
+        margin: 1pt 0 0;
+        padding-left: 13pt;
+      }
+      li {
+        margin: 0;
+      }
+      .tech {
+        font-style: italic;
+        color: #444;
+        font-size: 7.7pt;
+      }
+      .actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18pt;
+        font: 600 10.5pt "Inter", sans-serif;
+      }
+      .actions a.button {
+        background: #1a1a1a;
+        color: #fff;
+        padding: 8pt 14pt;
+        border-radius: 999px;
+      }
+      @media print {
+        .page {
+          max-width: none;
+          padding: 0;
+        }
+        .actions {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="actions">
+        <a href="/">← back to my room</a>
+        <a class="button" href="/Ceyhun_Topcu_Resume.pdf" download>Download PDF</a>
+      </div>
+
+      <h1>Ceyhun Topcu</h1>
+      <p class="contact">
+        <span>+1 514 808 9248</span>
+        <span><a href="mailto:ceyhuntopcu4107@gmail.com">ceyhuntopcu4107@gmail.com</a></span>
+        <span><a href="https://github.com/ceyhuntopcu">github.com/ceyhuntopcu</a></span>
+        <span><a href="https://www.linkedin.com/in/ceyhun-topcu/">linkedin.com/in/ceyhun-topcu</a></span>
+        <span>Montreal, QC</span>
+      </p>
+
+      <h2>Full-Stack Software Engineer</h2>
+      <p>
+        Full-stack engineer at Planned, a Series B enterprise event management platform, building AI-native product
+        experiences; previously at Botpress, a Series B agentic AI startup. Experienced in shipping user-facing React
+        applications, designing backend APIs, building LLM agent workflows and third-party integrations, and working with
+        customers. Strong foundation in TypeScript, React, and cloud-native architectures.
+      </p>
+
+      <h2>Technical Skills</h2>
+      <dl class="skills">
+        <dt>Languages</dt><dd>TypeScript, JavaScript, Python, Java, C++, C#, HTML, CSS</dd>
+        <dt>Frontend</dt><dd>React, Next.js, Tailwind CSS, Vite</dd>
+        <dt>Backend</dt><dd>Node.js, Express, tRPC, Spring Boot, Flask</dd>
+        <dt>AI</dt><dd>LangChain, LLM Agents, RAG, Tool Calling, Prompt &amp; Evaluation Workflows</dd>
+        <dt>Databases</dt><dd>PostgreSQL, Drizzle ORM, MongoDB, MySQL, MS SQL Server</dd>
+        <dt>Infrastructure</dt><dd>Docker, Vercel, Temporal, GitHub Actions, Azure, CI/CD Pipelines</dd>
+        <dt>Testing</dt><dd>Vitest, Jest, Playwright, Cypress, Postman, Selenium</dd>
+      </dl>
+
+      <h2>Professional Experience</h2>
+
+      <div class="role">
+        <div class="role-head"><span>Software Engineer — Planned</span><span class="when">June 2026 – Present</span></div>
+        <p class="where">Montreal, QC</p>
+        <ul>
+          <li>Building the new AI-native V2 web application end to end (React, Next.js, TypeScript, tRPC, PostgreSQL), replacing the legacy frontend with a redesigned, faster user experience</li>
+          <li>Developing the in-app AI agent: designing LLM tool calling, retrieval, and prompt and evaluation workflows with LangChain to expand agent capabilities and improve response quality and latency</li>
+          <li>Shipping internal automation tools and platforms for the Customer Success team, reducing manual work across onboarding and account operations</li>
+          <li>Working across the full stack: database schema and migrations, backend APIs, frontend UI, and AI agent orchestration</li>
+        </ul>
+        <p class="tech">TypeScript, React, Next.js, Node.js, tRPC, PostgreSQL, Drizzle ORM, LangChain, LLM Agents, RAG, Temporal, Vercel</p>
+      </div>
+
+      <div class="role">
+        <div class="role-head"><span>Full-Stack Developer — Botpress</span><span class="when">May 2025 – May 2026</span></div>
+        <p class="where">Montreal, QC</p>
+        <ul>
+          <li>Designed and built a brand-new <b>Integrations Hub</b> from scratch in a React/TypeScript monorepo, providing a centralized interface for users to discover, install, and configure third-party integrations</li>
+          <li>Built a <b>Get Started onboarding checklist</b> that guides new users through first-time setup, improving activation and time-to-first-bot</li>
+          <li>Developed and shipped third-party integrations (Pipedrive, Chatwoot), enabling customers to connect bots with external platforms and services</li>
+          <li>Built client-facing AI agents and participated in customer calls to gather requirements, debug issues, and deliver tailored solutions</li>
+          <li>Built <b>Vibe-Coder</b>, an internal AI-powered tool that lets users deploy production bots through natural conversation using Claude, with a Next.js frontend (Monaco editor + live preview) and a self-correcting deployment pipeline</li>
+        </ul>
+        <p class="tech">TypeScript, React, Tailwind CSS, Next.js, Node.js, Express, Docker, Vercel, PostgreSQL</p>
+      </div>
+
+      <div class="role">
+        <div class="role-head"><span>Cloud DevOps Intern — Haivision</span><span class="when">January 2023 – May 2023</span></div>
+        <p class="where">Montreal, QC</p>
+        <ul>
+          <li>Automated CI/CD workflows using Python and Node.js, reducing manual deployment effort by 40%</li>
+          <li>Conducted cloud cost analysis using Excel VBA and Salesforce, identifying optimization opportunities across infrastructure</li>
+          <li>Validated and tested REST APIs with Postman, ensuring reliability in inter-service communication</li>
+        </ul>
+      </div>
+
+      <div class="role">
+        <div class="role-head"><span>Software Development Engineer in Test Intern — Haivision</span><span class="when">September 2022 – January 2023</span></div>
+        <p class="where">Montreal, QC</p>
+        <ul>
+          <li>Designed and executed API testing suites for backend services, reducing production defects by 25%</li>
+          <li>Automated QA processes using Azure DevOps and TeamCity, improving pipeline efficiency by 30%</li>
+          <li>Identified and resolved critical bugs in collaboration with cross-functional teams, lowering average resolution time by 40%</li>
+        </ul>
+      </div>
+
+      <h2>Projects</h2>
+
+      <div class="role">
+        <div class="role-head"><span>YATA — Financial Awareness Mobile App</span></div>
+        <ul>
+          <li>Built a cross-platform mobile app (iOS/Android/Web) using Ionic React, Capacitor, and TypeScript that helps users track spending habits through a Tinder-style swipeable transaction interface</li>
+          <li>Designed a 4-step onboarding flow with animated transitions, haptic feedback, progressive permission collection, and Plaid bank account linking</li>
+          <li>Wrote a custom Android Capacitor plugin in Java using the UsageStatsManager API to detect foreground app usage in real time</li>
+          <li>Implemented a live app monitoring service that sends context-aware spending nudge notifications when spending-related apps are opened</li>
+        </ul>
+      </div>
+
+      <div class="role">
+        <div class="role-head"><span>OpusWeb — ERP for Translation Services (Capstone)</span></div>
+        <ul>
+          <li>Built backend features for an enterprise ERP system managing translation workflows for BG Communications</li>
+          <li>Implemented client management, HR, project tracking, and automated invoicing modules</li>
+          <li>Architected a microservices-based system using Spring Boot, MS SQL Server, and Docker</li>
+        </ul>
+      </div>
+
+      <div class="role">
+        <div class="role-head"><span>Butler — Condo Management Application</span></div>
+        <ul>
+          <li>Developed a full-stack MERN application for condominium management with tenant, reservation, and financial modules</li>
+          <li>Designed RESTful APIs and integrated real-time notifications, reducing manual admin work by 40%</li>
+          <li>Implemented role-based authentication and access control for multi-tenant security</li>
+        </ul>
+      </div>
+
+      <h2>Education</h2>
+      <div class="role">
+        <div class="role-head"><span>Bachelor of Engineering (BEng) in Software Engineering, Co-op</span><span class="when">January 2020 – August 2025</span></div>
+        <p class="where">Concordia University, Montreal, QC</p>
+      </div>
+    </div>
+  </body>
+</html>
