@@ -1,285 +1,60 @@
 @import "tailwindcss";
-@import "@fontsource-variable/newsreader/opsz.css";
-@import "@fontsource-variable/newsreader/opsz-italic.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource-variable/nunito/wght.css";
+@import "@fontsource-variable/caveat/wght.css";
 
-/* ————— design tokens ————— */
+/* ————— design tokens: a warm room at night ————— */
 
-:root {
-  --paper: #f5f1e8;
-  --ink: #211d16;
-  --muted: #6e6656;
-  --faint: #9b9280;
-  --line: rgb(33 29 22 / 0.14);
-  --accent: #bf3b1b;
-  --accent-soft: rgb(191 59 27 / 0.07);
-  --tint: rgb(226 195 122 / 0.09);
-  --grain-opacity: 0.045;
-}
+@theme {
+  --color-cocoa: #1b1311;
+  --color-bark: #261a16;
+  --color-cream: #f6e9dc;
+  --color-latte: #d2bfae;
+  --color-mocha: #a8907e;
+  --color-honey: #f5b461;
+  --color-honey-soft: rgb(245 180 97 / 0.14);
+  --color-paper: #fbf3e6;
+  --color-ink: #3a2620;
+  --color-ink-soft: #6a5048;
+  --color-ink-faint: #8d7268;
+  --color-rust: #b5603f;
+  --color-sage: #9cc5a1;
+  --color-rose: #d9a0a0;
+  --color-line: rgb(255 215 170 / 0.14);
 
-:root[data-daypart="dawn"] {
-  --tint: rgb(224 137 106 / 0.12);
-}
-:root[data-daypart="dusk"] {
-  --tint: rgb(208 122 52 / 0.13);
-}
-:root[data-daypart="night"] {
-  --tint: rgb(98 105 158 / 0.12);
-}
-
-:root[data-theme="dark"] {
-  --paper: #171411;
-  --ink: #ece5d7;
-  --muted: #a59c89;
-  --faint: #776f60;
-  --line: rgb(236 229 215 / 0.15);
-  --accent: #e0593a;
-  --accent-soft: rgb(224 89 58 / 0.1);
-  --tint: rgb(226 195 122 / 0.05);
-  --grain-opacity: 0.06;
-}
-:root[data-theme="dark"][data-daypart="dawn"] {
-  --tint: rgb(224 137 106 / 0.08);
-}
-:root[data-theme="dark"][data-daypart="dusk"] {
-  --tint: rgb(208 122 52 / 0.08);
-}
-:root[data-theme="dark"][data-daypart="night"] {
-  --tint: rgb(110 118 176 / 0.09);
-}
-
-@theme inline {
-  --color-paper: var(--paper);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-faint: var(--faint);
-  --color-line: var(--line);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --font-serif: "Newsreader Variable", "Newsreader", Georgia, "Times New Roman",
-    serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: "Nunito Variable", "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-hand: "Caveat Variable", "Caveat", "Bradley Hand", cursive;
 }
 
 /* ————— base ————— */
 
 html {
-  scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
-  background-color: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
+  background-color: var(--color-cocoa);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  transition:
-    background-color 0.6s ease,
-    color 0.6s ease;
-}
-
-/* time-of-day wash, breathing from the top of the page */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    140% 90% at 50% -20%,
-    var(--tint) 0%,
-    transparent 75%
-  );
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--paper);
+  background: var(--color-honey);
+  color: var(--color-cocoa);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-honey);
   outline-offset: 3px;
-  border-radius: 1px;
+  border-radius: 6px;
 }
-
-/* ————— link underline that draws itself in ————— */
-
-.u-link {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: 0% 1px;
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  padding-bottom: 0.1em;
-  transition:
-    background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.2s ease;
-}
-.u-link:hover,
-.u-link:focus-visible {
-  background-size: 100% 1px;
-}
-
-/* ————— scroll reveals ————— */
-
-.reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0s);
-}
-.reveal.is-in {
-  opacity: 1;
-  transform: none;
-}
-
-/* timeline rail draws downward once its section is in view */
-.rail {
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
-}
-.is-in .rail {
-  transform: scaleY(1);
-}
-
-/* ————— hanko seal ————— */
-
-@keyframes seal-press {
-  0% {
-    transform: scale(1);
-  }
-  40% {
-    transform: scale(0.88) rotate(-2.5deg);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-.seal-press {
-  animation: seal-press 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes seal-print {
-  0% {
-    opacity: 0.5;
-    transform: scale(0.97) rotate(var(--r, 0deg));
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.05) rotate(var(--r, 0deg));
-  }
-}
-.seal-print {
-  animation: seal-print 1.8s ease-out forwards;
-}
-
-/* ————— pixel companion ————— */
-
-@keyframes stroll {
-  from {
-    transform: translateX(-72px);
-  }
-  to {
-    transform: translateX(calc(100vw + 72px));
-  }
-}
-.cat-walk {
-  animation: stroll 48s linear infinite;
-}
-
-@keyframes gait-a {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes gait-b {
-  0%,
-  49% {
-    opacity: 0;
-  }
-  50%,
-  100% {
-    opacity: 1;
-  }
-}
-.cat .frame-a {
-  animation: gait-a 0.45s steps(1) infinite;
-}
-.cat .frame-b {
-  animation: gait-b 0.45s steps(1) infinite;
-}
-
-@keyframes cat-hop {
-  0% {
-    transform: translateY(0);
-  }
-  40% {
-    transform: translateY(-16px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-.cat-hop {
-  animation: cat-hop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes toast-in-out {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  8%,
-  82% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-.toast {
-  animation: toast-in-out 4s ease forwards;
-}
-
-/* ————— reduced motion: everything settles instantly ————— */
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .reveal,
-  .rail {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-  .cat-walk {
-    animation: none;
-    transform: translateX(32px);
-  }
-  .cat .frame-a,
-  .cat .frame-b,
-  .seal-press,
-  .seal-print {
-    animation: none;
-  }
-  .seal-print {
-    opacity: 0;
-  }
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

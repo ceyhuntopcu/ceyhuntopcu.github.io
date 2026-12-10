@@ -1,0 +1,183 @@
+/* Colours room.svg reads, per light. Fixed colours (furniture, books) live in the SVG. */
+
+.room {
+  --r-wallA: #3b2a2e;
+  --r-wallB: #33242a;
+  --r-wainA: #2f2124;
+  --r-wainB: #291c20;
+  --r-rail: #4a3438;
+  --r-wainLine: #3a2a2c;
+  --r-floor: #4a3020;
+  --r-plank: #3d2719;
+  --r-sky: #18203d;
+  --r-city: #232a4a;
+  --r-lit: #ffc979;
+  --r-orb: #f3ead8;
+  --r-curtain: #8a4f52;
+  --r-bulb: #ffe2a6;
+  --r-bulbGlow: rgb(255 200 110 / 0.3);
+  --r-screen: #f1d6ad;
+  --r-steam: rgb(255 240 220 / 0.6);
+  --r-rug: #7a4b4b;
+  --r-rugLine: #f0c28a;
+  --r-bean: #a3655a;
+  --r-blanket: #e8c27a;
+  --r-blanketStripe: #c9776a;
+  --r-zz: #f0c28a;
+  --r-candleGlow: rgb(255 190 110 / 0.32);
+  --r-lampOp: 0.4;
+  --r-screenOp: 0.22;
+}
+
+.room[data-light="golden"] {
+  --r-wallA: #6a4636;
+  --r-wallB: #5e3d30;
+  --r-wainA: #553628;
+  --r-wainB: #4c3024;
+  --r-rail: #7a5240;
+  --r-wainLine: #5e3d30;
+  --r-floor: #7a5132;
+  --r-plank: #684429;
+  --r-sky: #f2a067;
+  --r-city: #7a4a4a;
+  --r-lit: #ffd99a;
+  --r-orb: #ffe2a0;
+  --r-curtain: #b0605a;
+  --r-bulb: #ffe8bd;
+  --r-bulbGlow: rgb(255 210 140 / 0.18);
+  --r-screen: #f6e2c0;
+  --r-rug: #8e5a50;
+  --r-rugLine: #ffd08f;
+  --r-bean: #b8705f;
+  --r-blanket: #f0cc86;
+  --r-zz: #ffd08f;
+  --r-candleGlow: rgb(255 190 110 / 0.2);
+  --r-lampOp: 0.18;
+  --r-screenOp: 0.1;
+}
+
+.room[data-light="day"] {
+  --r-wallA: #d9bfa6;
+  --r-wallB: #ccb095;
+  --r-wainA: #c3a283;
+  --r-wainB: #b89676;
+  --r-rail: #e4cdb5;
+  --r-wainLine: #b08e70;
+  --r-floor: #b0835a;
+  --r-plank: #9e7450;
+  --r-sky: #bcd8ef;
+  --r-city: #8fa3bb;
+  --r-lit: #c9d6e3;
+  --r-orb: #ffffff;
+  --r-curtain: #c9877d;
+  --r-bulb: #fff3dc;
+  --r-bulbGlow: transparent;
+  --r-screen: #f6e6cc;
+  --r-steam: rgb(255 255 255 / 0.7);
+  --r-rug: #b87e72;
+  --r-rugLine: #fbefdc;
+  --r-bean: #c27d6c;
+  --r-blanket: #f0cc86;
+  --r-zz: #6a4636;
+  --r-candleGlow: transparent;
+  --r-lampOp: 0;
+  --r-screenOp: 0;
+}
+
+.room-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.room[data-snow="false"] .snowfall {
+  display: none;
+}
+
+.room .zz {
+  font-family: var(--font-hand);
+}
+
+/* ————— ambient motion ————— */
+
+.room .flake {
+  animation: room-fall 7s linear infinite;
+}
+.room .f1 { animation-delay: -1.8s; }
+.room .f2 { animation-delay: -3.6s; }
+.room .f3 { animation-delay: -5.2s; }
+@keyframes room-fall {
+  0% { transform: translateY(-14px); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(26px); opacity: 0; }
+}
+
+.room .bulb {
+  animation: room-twinkle 3.2s ease-in-out infinite;
+}
+.room .b1 { animation-delay: -1.1s; }
+.room .b2 { animation-delay: -2.2s; }
+@keyframes room-twinkle {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.room .steam {
+  animation: room-steam 3.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+.room .s1 { animation-delay: -1.7s; }
+@keyframes room-steam {
+  0% { opacity: 0; transform: translateY(4px) scaleY(0.8); }
+  40% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-8px) scaleY(1.1); }
+}
+
+.room .flame {
+  animation: room-flicker 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes room-flicker {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+.room .breathe {
+  animation: room-breathe 4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+@keyframes room-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.06); }
+}
+
+.room .zz {
+  animation: room-zz 4s ease-in-out infinite;
+}
+@keyframes room-zz {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-6px); }
+}
+
+.room-pin-dot {
+  animation: room-pulse 2.6s ease-in-out infinite;
+}
+@keyframes room-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(245 180 97 / 0.45); }
+  50% { box-shadow: 0 0 0 8px rgb(245 180 97 / 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room .flake,
+  .room .bulb,
+  .room .steam,
+  .room .flame,
+  .room .breathe,
+  .room .zz,
+  .room-pin-dot {
+    animation: none;
+  }
+}
