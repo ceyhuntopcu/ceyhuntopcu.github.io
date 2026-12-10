@@ -1,0 +1,454 @@
+import { Html, OrthographicCamera } from "@react-three/drei";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { useMemo, useRef, type ReactNode } from "react";
+import * as THREE from "three";
+import { roomObjects, type PanelId, type RoomObjectId } from "../content/room";
+import type { Light } from "./light";
+import { ObjectNote } from "./ObjectNote";
+
+/*
+ * Room units match scripts/room-svg.py: x runs along the right wall, y along
+ * the left wall, z is height. three.js is y-up, so [x, y, z] → [x, z, y].
+ */
+type V3 = [number, number, number];
+const at = ([x, y, z]: V3): V3 => [x, z, y];
+
+interface Palette {
+  wallA: string;
+  wallB: string;
+  wain: string;
+  rail: string;
+  floor: string;
+  sky: string;
+  city: string;
+  lit: string;
+  orb: string;
+  curtain: string;
+  rug: string;
+  rugLine: string;
+  bean: string;
+  blanket: string;
+  screen: string;
+  ambient: number;
+  lamp: number;
+  window: { color: string; intensity: number };
+}
+
+const PALETTES: Record<Light, Palette> = {
+  night: {
+    wallA: "#3b2a2e", wallB: "#33242a", wain: "#2f2124", rail: "#4a3438", floor: "#4a3020",
+    sky: "#18203d", city: "#232a4a", lit: "#ffc979", orb: "#f3ead8", curtain: "#8a4f52",
+    rug: "#7a4b4b", rugLine: "#f0c28a", bean: "#a3655a", blanket: "#e8c27a", screen: "#f1d6ad",
+    ambient: 1.0, lamp: 55, window: { color: "#8fa2ff", intensity: 0.35 },
+  },
+  golden: {
+    wallA: "#6a4636", wallB: "#5e3d30", wain: "#553628", rail: "#7a5240", floor: "#7a5132",
+    sky: "#f2a067", city: "#7a4a4a", lit: "#ffd99a", orb: "#ffe2a0", curtain: "#b0605a",
+    rug: "#8e5a50", rugLine: "#ffd08f", bean: "#b8705f", blanket: "#f0cc86", screen: "#f6e2c0",
+    ambient: 1.1, lamp: 20, window: { color: "#ffb27a", intensity: 1.8 },
+  },
+  day: {
+    wallA: "#d9bfa6", wallB: "#ccb095", wain: "#c3a283", rail: "#e4cdb5", floor: "#b0835a",
+    sky: "#bcd8ef", city: "#8fa3bb", lit: "#c9d6e3", orb: "#ffffff", curtain: "#c9877d",
+    rug: "#b87e72", rugLine: "#fbefdc", bean: "#c27d6c", blanket: "#f0cc86", screen: "#f6e6cc",
+    ambient: 1.5, lamp: 0, window: { color: "#fff6e8", intensity: 2.4 },
+  },
+};
+
+interface MatProps {
+  color: string;
+  glow?: number;
+}
+
+function Mat({ color, glow = 0 }: MatProps) {
+  return (
+    <meshStandardMaterial
+      color={color}
+      roughness={0.85}
+      emissive={glow ? color : "#000000"}
+      emissiveIntensity={glow}
+    />
+  );
+}
+
+/** A box from its min corner `p` and size `s`, in room units. */
+function B({ p, s, color, glow }: { p: V3; s: V3 } & MatProps) {
+  const [x, y, z] = p;
+  const [dx, dy, dz] = s;
+  return (
+    <mesh position={[x + dx / 2, z + dz / 2, y + dy / 2]} castShadow receiveShadow>
+      <boxGeometry args={[dx, dz, dy]} />
+      <Mat color={color} glow={glow} />
+    </mesh>
+  );
+}
+
+/** Upright cylinder standing on (x, y) at height z. */
+function Cyl({ c, r, h, z, color, glow, top }: { c: [number, number]; r: number; h: number; z: number; top?: number } & MatProps) {
+  return (
+    <mesh position={[c[0], z + h / 2, c[1]]} castShadow receiveShadow>
+      <cylinderGeometry args={[top ?? r, r, h, 32]} />
+      <Mat color={color} glow={glow} />
+    </mesh>
+  );
+}
+
+function Ball({ c, r, color, glow, scale }: { c: V3; r: number; scale?: V3 } & MatProps) {
+  return (
+    <mesh position={at(c)} scale={scale ? at(scale) : undefined} castShadow receiveShadow>
+      <sphereGeometry args={[r, 24, 16]} />
+      <Mat color={color} glow={glow} />
+    </mesh>
+  );
+}
+
+/** Makes everything inside select an object on hover or click. */
+function Hit({ id, onSelect, children }: { id: RoomObjectId; onSelect: (id: RoomObjectId) => void; children: ReactNode }) {
+  const pick = (e: ThreeEvent<PointerEvent | MouseEvent>) => {
+    e.stopPropagation();
+    onSelect(id);
+  };
+  return (
+    <group
+      onClick={pick}
+      onPointerOver={(e) => {
+        pick(e);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => (document.body.style.cursor = "")}
+    >
+      {children}
+    </group>
+  );
+}
+
+const BOOK_COLORS = ["#c9776a", "#e8c27a", "#8fb38f", "#d9a0a0", "#a7b4d6", "#e9dcc7", "#c58b5f", "#9cc5a1"];
+
+function Books() {
+  const books = useMemo(() => {
+    const out: { p: V3; s: V3; color: string }[] = [];
+    for (const z of [0.15, 1.45, 2.75, 4.05]) {
+      let y = 0.55;
+      let k = Math.round(z * 3);
+      while (y < 2.55) {
+        const w = 0.16 + ((k * 7) % 5) * 0.03;
+        const h = 0.8 + ((k * 3) % 4) * 0.09;
+        out.push({ p: [0.2, y, z], s: [0.75, Math.min(w, 2.65 - y), h], color: BOOK_COLORS[k % BOOK_COLORS.length] });
+        y += w + 0.02;
+        k += 1;
+      }
+    }
+    return out;
+  }, []);
+  return (
+    <>
+      {books.map((b, i) => (
+        <B key={i} {...b} />
+      ))}
+    </>
+  );
+}
+
+function StringLights({ on }: { on: boolean }) {
+  const bulbs = useMemo(() => {
+    const out: V3[] = [];
+    const sag = (a: [number, number], b: [number, number]) => {
+      for (let i = 1; i < 6; i++) {
+        const t = i / 6;
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 6.58 - 0.35 * Math.sin(Math.PI * t)]);
+      }
+    };
+    sag([0.3, 0.05], [3.4, 0.05]);
+    sag([3.4, 0.05], [6.6, 0.05]);
+    sag([6.6, 0.05], [9.8, 0.05]);
+    sag([0.05, 0.3], [0.05, 3.0]);
+    sag([0.05, 3.0], [0.05, 5.6]);
+    return out;
+  }, []);
+  return (
+    <>
+      {bulbs.map((b, i) => (
+        <Ball key={i} c={b} r={0.07} color="#ffe2a6" glow={on ? 3 : 0.3} />
+      ))}
+      {on && (
+        <>
+          <pointLight position={at([5, 0.8, 6.2])} color="#ffc27a" intensity={22} distance={10} />
+          <pointLight position={at([0.8, 3, 6.2])} color="#ffc27a" intensity={16} distance={9} />
+          <pointLight position={at([6, 6, 3.5])} color="#ff9e5e" intensity={10} distance={9} />
+        </>
+      )}
+    </>
+  );
+}
+
+function Snow() {
+  const flakes = useRef<THREE.Group>(null);
+  const seeds = useMemo(() => Array.from({ length: 18 }, (_, i) => ({ y: 6.5 + ((i * 37) % 26) / 10, z: 3 + ((i * 53) % 30) / 10, speed: 0.25 + (i % 4) * 0.08 })), []);
+  useFrame((_, dt) => {
+    flakes.current?.children.forEach((f, i) => {
+      f.position.y -= seeds[i].speed * dt;
+      if (f.position.y < 3) f.position.y = 6;
+    });
+  });
+  return (
+    <group ref={flakes}>
+      {seeds.map((s, i) => (
+        <mesh key={i} position={at([0.12, s.y, s.z])}>
+          <sphereGeometry args={[0.035, 8, 8]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Cat() {
+  const body = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (body.current) body.current.scale.y = 1 + Math.sin(clock.elapsedTime * 1.6) * 0.04;
+  });
+  return (
+    <group ref={body} position={at([3.1, 6.5, 1.12])}>
+      <mesh scale={[0.55, 0.28, 0.36]} castShadow>
+        <sphereGeometry args={[1, 24, 16]} />
+        <Mat color="#e9dcc7" />
+      </mesh>
+      <mesh position={[0.42, 0.1, -0.08]} castShadow>
+        <sphereGeometry args={[0.21, 20, 16]} />
+        <Mat color="#e9dcc7" />
+      </mesh>
+      <mesh position={[0.5, 0.3, -0.16]} castShadow>
+        <coneGeometry args={[0.07, 0.15, 12]} />
+        <Mat color="#e9dcc7" />
+      </mesh>
+      <mesh position={[0.42, 0.3, 0.02]} castShadow>
+        <coneGeometry args={[0.07, 0.15, 12]} />
+        <Mat color="#e9dcc7" />
+      </mesh>
+    </group>
+  );
+}
+
+/** Isometric-ish camera that drifts a little with the pointer. */
+function CameraRig() {
+  const { size, camera, pointer } = useThree();
+  const target = useMemo(() => new THREE.Vector3(5, 2.9, 5), []);
+  useFrame(() => {
+    const cam = camera as THREE.OrthographicCamera;
+    cam.zoom = size.width / 15.5;
+    cam.position.lerp(new THREE.Vector3(19 + pointer.x * 1.6, 14.5 + pointer.y * 0.8, 19 - pointer.x * 1.6), 0.05);
+    cam.lookAt(target);
+    cam.updateProjectionMatrix();
+  });
+  return null;
+}
+
+interface Room3DProps {
+  light: Light;
+  snow: boolean;
+  selected: RoomObjectId;
+  onSelect: (id: RoomObjectId) => void;
+  onOpen: (panel: PanelId) => void;
+}
+
+function Scene({ light, snow, selected, onSelect, onOpen }: Room3DProps) {
+  const c = PALETTES[light];
+  const night = light === "night";
+  const current = roomObjects.find((o) => o.id === selected) ?? roomObjects[0];
+  const flip = current.pin.left > 55;
+
+  return (
+    <>
+      <OrthographicCamera makeDefault position={[19, 14.5, 19]} near={0.1} far={100} />
+      <CameraRig />
+      <ambientLight intensity={c.ambient} color="#ffd9b8" />
+      <hemisphereLight args={["#ffcf9e", "#3a2418", night ? 0.6 : 0.4]} />
+      <directionalLight
+        position={[-6, 9, 9]}
+        color={c.window.color}
+        intensity={c.window.intensity}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-left={-10}
+        shadow-camera-right={10}
+        shadow-camera-top={10}
+        shadow-camera-bottom={-10}
+      />
+      {c.lamp > 0 && <pointLight position={at([2.65, 0.9, 3.6])} color="#ffb86b" intensity={c.lamp} distance={11} castShadow />}
+      {night && <pointLight position={at([4.9, 1.6, 4.1])} color="#ffd9a8" intensity={10} distance={6} />}
+
+      {/* shell */}
+      <B p={[0, -0.1, 0]} s={[10, 0.1, 7]} color={c.wallA} />
+      <B p={[-0.1, -0.1, 0]} s={[0.1, 10.1, 7]} color={c.wallB} />
+      <B p={[0, 0, -0.1]} s={[10, 10, 0.1]} color={c.floor} />
+      <B p={[0, 0, 0]} s={[10, 0.03, 2.2]} color={c.wain} />
+      <B p={[0, 0, 0]} s={[0.03, 10, 2.2]} color={c.wain} />
+      <B p={[0, 0, 2.2]} s={[10, 0.07, 0.15]} color={c.rail} />
+      <B p={[0, 0, 2.2]} s={[0.07, 10, 0.15]} color={c.rail} />
+
+      {/* window, city and curtains */}
+      <Hit id="window" onSelect={onSelect}>
+        <B p={[0, 6.2, 2.6]} s={[0.05, 3.2, 3.6]} color="#5a3a28" />
+        <B p={[0.02, 6.4, 2.8]} s={[0.04, 2.8, 3.2]} color={c.sky} glow={0.6} />
+        {([[6.4, 7.0, 4.0], [7.0, 7.5, 4.7], [7.5, 8.2, 3.7], [8.2, 8.7, 4.4], [8.7, 9.2, 3.5]] as V3[]).map(([y0, y1, h]) => (
+          <B key={y0} p={[0.03, y0, 2.8]} s={[0.04, y1 - y0, h - 2.8]} color={c.city} />
+        ))}
+        {([[6.6, 3.3], [7.15, 4.1], [7.25, 3.5], [7.95, 3.4], [8.35, 3.9], [8.9, 3.1]] as [number, number][]).map(([y, z]) => (
+          <B key={`${y}-${z}`} p={[0.06, y, z]} s={[0.03, 0.1, 0.14]} color={c.lit} glow={night ? 2 : 0.2} />
+        ))}
+        <Ball c={[0.08, 8.6, 5.4]} r={0.22} color={c.orb} glow={1} />
+        <B p={[0.02, 7.78, 2.8]} s={[0.08, 0.05, 3.2]} color="#5a3a28" />
+        <B p={[0.02, 6.4, 4.38]} s={[0.08, 2.8, 0.05]} color="#5a3a28" />
+        <B p={[0, 6.4, 2.8]} s={[0.3, 2.8, 0.1]} color="#ffffff" />
+        <B p={[0.06, 5.7, 2.3]} s={[0.12, 0.8, 4.2]} color={c.curtain} />
+        <B p={[0.06, 9.1, 2.3]} s={[0.12, 0.8, 4.2]} color={c.curtain} />
+        <B p={[0.08, 5.5, 6.45]} s={[0.08, 4.5, 0.12]} color="#3a2418" />
+        {snow && <Snow />}
+      </Hit>
+
+      <StringLights on={light !== "day"} />
+
+      {/* shelf above the desk */}
+      <B p={[2.2, 0.02, 5.0]} s={[3.0, 0.6, 0.14]} color="#7a5236" />
+      {([[2.35, 0.18, 0.75, "#c9776a"], [2.55, 0.15, 0.85, "#e8c27a"], [2.72, 0.2, 0.7, "#8fb38f"], [2.94, 0.14, 0.9, "#d9a0a0"], [3.1, 0.18, 0.78, "#a7b4d6"], [3.3, 0.16, 0.66, "#e9dcc7"]] as [number, number, number, string][]).map(([x, w, h, col]) => (
+        <B key={x} p={[x, 0.08, 5.14]} s={[w, 0.45, h]} color={col} />
+      ))}
+      <B p={[3.75, 0.12, 5.14]} s={[0.42, 0.42, 0.38]} color="#c58b5f" />
+      <Ball c={[3.96, 0.33, 5.68]} r={0.28} color="#6f9e6a" />
+      <Ball c={[4.05, 0.42, 5.2]} r={0.14} color="#5f8f5a" />
+      <Ball c={[4.0, 0.42, 4.85]} r={0.12} color="#6f9e6a" />
+      <B p={[4.4, 0.08, 5.14]} s={[0.6, 0.45, 0.12]} color="#e9dcc7" />
+      <B p={[4.42, 0.1, 5.26]} s={[0.55, 0.4, 0.12]} color="#c9776a" />
+
+      {/* corkboard */}
+      <Hit id="projects" onSelect={onSelect}>
+        <B p={[7.6, 0, 3.2]} s={[2.2, 0.06, 2.6]} color="#6b4630" />
+        <B p={[7.72, 0, 3.32]} s={[1.96, 0.09, 2.36]} color="#b5875a" />
+        {([[7.85, 4.4, "#e8c27a"], [8.5, 4.55, "#a7b4d6"], [9.1, 4.2, "#8fb38f"], [8.05, 3.5, "#d9a0a0"]] as [number, number, string][]).map(([x, z, col]) => (
+          <group key={x}>
+            <B p={[x, 0.09, z]} s={[0.5, 0.02, 0.72]} color="#fbf6ec" />
+            <B p={[x + 0.05, 0.1, z + 0.17]} s={[0.4, 0.02, 0.5]} color={col} />
+            <Ball c={[x + 0.25, 0.13, z + 0.66]} r={0.04} color="#e05a4f" />
+          </group>
+        ))}
+      </Hit>
+
+      {/* bookshelf */}
+      <B p={[0.02, 0.4, 0]} s={[0.1, 2.4, 5.4]} color="#4f3322" />
+      <B p={[0.02, 0.4, 0]} s={[1.0, 0.1, 5.4]} color="#5e3e28" />
+      <B p={[0.02, 2.7, 0]} s={[1.0, 0.1, 5.4]} color="#5e3e28" />
+      {[0, 1.35, 2.65, 3.95, 5.3].map((z) => (
+        <B key={z} p={[0.02, 0.4, z]} s={[1.0, 2.4, 0.1]} color="#6b4630" />
+      ))}
+      <Books />
+
+      {/* cabinet, turntable, candle */}
+      <Hit id="music" onSelect={onSelect}>
+        <B p={[0.02, 3.2, 0]} s={[1.9, 2.6, 2.0]} color="#6b4630" />
+        <B p={[0.3, 3.5, 2.0]} s={[1.4, 2.0, 0.28]} color="#e9dcc7" />
+        <Cyl c={[1.0, 4.4]} r={0.75} h={0.04} z={2.28} color="#141010" />
+        <Cyl c={[1.0, 4.4]} r={0.2} h={0.05} z={2.29} color="#e8c27a" />
+        <B p={[1.2, 5.0, 2.28]} s={[0.15, 0.15, 0.25]} color="#9c8676" />
+      </Hit>
+      <Cyl c={[0.62, 5.52]} r={0.13} h={0.4} z={2.0} color="#f3ead8" />
+      <Ball c={[0.62, 5.52, 2.52]} r={0.06} color="#ffcf6a" glow={3} />
+      {light !== "day" && <pointLight position={at([0.75, 5.52, 2.8])} color="#ffb04a" intensity={8} distance={5} />}
+
+      {/* desk */}
+      <B p={[2.0, 0.02, 0]} s={[0.25, 2.6, 2.4]} color="#5e3e28" />
+      <B p={[7.2, 0.02, 0]} s={[0.25, 2.6, 2.4]} color="#5e3e28" />
+      <B p={[2.0, 0.02, 2.4]} s={[5.45, 2.6, 0.2]} color="#8a5d3d" />
+      <B p={[2.4, 0.5, 2.6]} s={[0.5, 0.5, 0.1]} color="#e9dcc7" />
+      <B p={[2.6, 0.7, 2.7]} s={[0.1, 0.1, 1.2]} color="#e9dcc7" />
+      <Cyl c={[2.65, 0.75]} r={0.42} top={0.24} h={0.45} z={3.7} color="#f5b461" glow={c.lamp > 0 ? 1.2 : 0} />
+
+      <Hit id="monitor" onSelect={onSelect}>
+        <B p={[4.5, 0.4, 2.6]} s={[0.6, 0.4, 0.1]} color="#2a1d18" />
+        <B p={[4.7, 0.5, 2.7]} s={[0.2, 0.2, 0.6]} color="#2a1d18" />
+        <B p={[3.4, 0.5, 3.2]} s={[3.0, 0.15, 1.8]} color="#2a1d18" />
+        <B p={[3.52, 0.65, 3.3]} s={[2.76, 0.02, 1.6]} color={c.screen} glow={night ? 0.9 : 0.4} />
+        <B p={[3.7, 0.67, 4.45]} s={[1.5, 0.01, 0.28]} color="#c9776a" />
+        <B p={[4.6, 0.67, 4.0]} s={[1.5, 0.01, 0.28]} color="#8a5d3d" />
+        <B p={[3.7, 0.67, 3.5]} s={[1.7, 0.01, 0.28]} color="#c9776a" />
+        <B p={[3.9, 1.3, 2.6]} s={[1.9, 0.55, 0.08]} color="#e9dcc7" />
+      </Hit>
+      <Cyl c={[6.35, 1.2]} r={0.2} h={0.5} z={2.6} color="#d9a0a0" />
+      <Hit id="games" onSelect={onSelect}>
+        <Ball c={[6.6, 1.95, 2.7]} r={1} scale={[0.42, 0.28, 0.11]} color="#9cc5a1" />
+      </Hit>
+
+      {/* suitcase */}
+      <Hit id="travel" onSelect={onSelect}>
+        <B p={[8.1, 0.5, 0]} s={[1.3, 0.75, 2.1]} color="#c9776a" />
+        <B p={[8.55, 0.75, 2.1]} s={[0.4, 0.2, 0.3]} color="#5e3e28" />
+        <B p={[8.3, 1.25, 1.1]} s={[0.32, 0.02, 0.32]} color="#fbf6ec" />
+        <B p={[8.4, 1.26, 1.2]} s={[0.12, 0.02, 0.12]} color="#d94a4a" />
+        <B p={[8.85, 1.25, 0.45]} s={[0.32, 0.02, 0.22]} color="#e8c27a" />
+      </Hit>
+
+      {/* rug */}
+      <Cyl c={[5.6, 5.6]} r={2.9} h={0.02} z={0} color={c.rug} />
+      <mesh position={at([5.6, 5.6, 0.025])} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <ringGeometry args={[2.34, 2.42, 64]} />
+        <Mat color={c.rugLine} />
+      </mesh>
+
+      {/* side table and phone */}
+      <B p={[0.6, 7.4, 0]} s={[1.0, 1.0, 1.5]} color="#7a5236" />
+      <Hit id="contact" onSelect={onSelect}>
+        <B p={[0.8, 7.6, 1.5]} s={[0.6, 0.55, 0.25]} color="#c9776a" />
+        <B p={[0.82, 7.55, 1.75]} s={[0.56, 0.15, 0.12]} color="#2a1d18" />
+      </Hit>
+
+      {/* beanbag, blanket, cat */}
+      <Ball c={[3.0, 6.6, 0.5]} r={1} scale={[1.35, 1.15, 0.62]} color={c.bean} />
+      <Ball c={[3.05, 6.75, 0.62]} r={1} scale={[1.1, 0.95, 0.5]} color={c.blanket} />
+      <Hit id="cat" onSelect={onSelect}>
+        <Cat />
+      </Hit>
+
+      <Hit id="sports" onSelect={onSelect}>
+        <Ball c={[9.0, 3.6, 0.65]} r={0.65} color="#d9783a" />
+      </Hit>
+
+      {/* plant by the window */}
+      <B p={[0.3, 9.0, 0]} s={[0.8, 0.8, 0.9]} color="#c58b5f" />
+      <Ball c={[0.7, 9.4, 1.5]} r={0.55} color="#5f8f5a" />
+      <Ball c={[0.55, 9.25, 1.95]} r={0.38} color="#7fb07a" />
+      <Ball c={[0.85, 9.6, 2.05]} r={0.32} color="#4f7f4a" />
+
+      {/* pins and the note */}
+      {roomObjects.map((o) => {
+        const active = o.id === selected;
+        return (
+          <Html key={o.id} position={at(o.anchor)} center zIndexRange={[20, 10]}>
+            <button
+              type="button"
+              aria-label={`${o.name}: ${o.kicker}`}
+              aria-pressed={active}
+              onClick={() => onSelect(o.id)}
+              onMouseEnter={() => onSelect(o.id)}
+              className="grid size-11 cursor-pointer place-items-center rounded-full"
+            >
+              <span className={`room-pin-dot block rounded-full border-2 border-[#2a1d18] transition-all ${active ? "size-[18px] bg-honey" : "size-3 bg-paper"}`} />
+            </button>
+          </Html>
+        );
+      })}
+      <Html position={at(current.anchor)} zIndexRange={[30, 21]}>
+        <div style={{ transform: flip ? "translate(calc(-100% - 26px), -24px)" : "translate(26px, -24px)" }}>
+          <ObjectNote object={current} onOpen={onOpen} className="w-[252px]" />
+        </div>
+      </Html>
+    </>
+  );
+}
+
+/** The desktop room: real 3D, lit by Montréal time, drifting with the pointer. */
+export default function Room3D(props: Room3DProps) {
+  return (
+    <Canvas shadows dpr={[1, 2]} gl={{ antialias: true }} onPointerMissed={() => (document.body.style.cursor = "")}>
+      <Scene {...props} />
+    </Canvas>
+  );
+}

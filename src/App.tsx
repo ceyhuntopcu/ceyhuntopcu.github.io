@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { profile } from "./content/profile";
 import { roomObjects, type PanelId, type RoomObjectId } from "./content/room";
-import { isSnowSeason, lightFor } from "./scene/light";
+import { isSnowSeason, lightFor, type Light } from "./scene/light";
 import { ObjectNote } from "./scene/ObjectNote";
 import { RoomScene } from "./scene/RoomScene";
 import { useMontrealTime } from "./scene/useMontrealTime";
@@ -12,6 +12,10 @@ import { Panel } from "./ui/Panel";
 import { ProjectsPanel } from "./ui/ProjectsPanel";
 import { SayMyName } from "./ui/SayMyName";
 import { WorkPanel } from "./ui/WorkPanel";
+
+// ?light=night|golden|day previews the room at another time of day
+const lightOverride = new URLSearchParams(window.location.search).get("light") as Light | null;
+const LIGHTS: Light[] = ["night", "golden", "day"];
 
 export default function App() {
   const time = useMontrealTime();
@@ -51,7 +55,7 @@ export default function App() {
 
         <section aria-label="My room" className="flex min-w-0 flex-col gap-3">
           <RoomScene
-            light={lightFor(time.hour, time.month)}
+            light={lightOverride && LIGHTS.includes(lightOverride) ? lightOverride : lightFor(time.hour, time.month)}
             snow={isSnowSeason(time.month)}
             selected={selected}
             onSelect={setSelected}

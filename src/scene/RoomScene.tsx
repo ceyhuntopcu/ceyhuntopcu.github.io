@@ -1,9 +1,11 @@
-import type { CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
 import roomSvg from "./room.svg?raw";
 import "./room.css";
 import { roomObjects, type PanelId, type RoomObject, type RoomObjectId } from "../content/room";
 import type { Light } from "./light";
 import { ObjectNote } from "./ObjectNote";
+
+const Room3D = lazy(() => import("./Room3D"));
 
 interface RoomSceneProps {
   light: Light;
@@ -11,6 +13,30 @@ interface RoomSceneProps {
   selected: RoomObjectId;
   onSelect: (id: RoomObjectId) => void;
   onOpen: (panel: PanelId) => void;
+}
+
+const DESKTOP = "(min-width: 1024px) and (hover: hover)";
+const CALM = "(prefers-reduced-motion: reduce)";
+
+function hasWebGL(): boolean {
+  try {
+    return !!document.createElement("canvas").getContext("webgl2");
+  } catch {
+    return false;
+  }
+}
+
+/** 3D only on desktops that can draw it and haven't asked for less motion. */
+function useWants3D(): boolean {
+  const check = () => matchMedia(DESKTOP).matches && !matchMedia(CALM).matches && hasWebGL();
+  const [wants, setWants] = useState(check);
+  useEffect(() => {
+    const queries = [matchMedia(DESKTOP), matchMedia(CALM)];
+    const update = () => setWants(check());
+    queries.forEach((q) => q.addEventListener("change", update));
+    return () => queries.forEach((q) => q.removeEventListener("change", update));
+  }, []);
+  return wants;
 }
 
 /** Keeps the note beside its pin, flipping left near the right edge. */
@@ -21,8 +47,8 @@ function notePosition(o: RoomObject): CSSProperties {
     : { left: `calc(${o.pin.left}% + 26px)`, top };
 }
 
-/** The 2D room: SVG art, a pin per object, and a note for the selected one. */
-export function RoomScene({ light, snow, selected, onSelect, onOpen }: RoomSceneProps) {
+/** The flat room: SVG art, a pin per object, and a note for the selected one. */
+function Room2D({ light, snow, selected, onSelect, onOpen }: RoomSceneProps) {
   const current = roomObjects.find((o) => o.id === selected) ?? roomObjects[0];
 
   return (
@@ -59,5 +85,19 @@ export function RoomScene({ light, snow, selected, onSelect, onOpen }: RoomScene
         style={notePosition(current)}
       />
     </div>
+  );
+}
+
+/** The room: 3D on capable desktops, the flat drawing everywhere else and while 3D loads. */
+export function RoomScene(props: RoomSceneProps) {
+  const wants3D = useWants3D();
+  if (!wants3D) return <Room2D {...props} />;
+
+  return (
+    <Suspense fallback={<Room2D {...props} />}>
+      <div className="room relative aspect-[740/720] w-full">
+        <Room3D {...props} />
+      </div>
+    </Suspense>
   );
 }
