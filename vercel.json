@@ -2,5 +2,19 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/:path(.*)",
+      "has": [{ "type": "host", "value": "www.ceyhuntopcu.com" }],
+      "destination": "https://ceyhuntopcu.com/:path",
+      "permanent": true
+    },
+    {
+      "source": "/:path(.*)",
+      "has": [{ "type": "host", "value": "ceyhun-room.vercel.app" }],
+      "destination": "https://ceyhuntopcu.com/:path",
+      "permanent": true
+    }
+  ]
 }
