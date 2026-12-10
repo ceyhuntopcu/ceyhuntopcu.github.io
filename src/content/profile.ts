@@ -5,7 +5,7 @@ export const profile = {
   location: "Montréal, QC",
   email: "ceyhuntopcu4107@gmail.com",
   intro: {
-    current: { name: "Planned", url: "https://planned.com", what: "the AI operating system for corporate events" },
+    current: { name: "Planned", url: "https://planned.com", what: "an enterprise event management platform, building AI-native product experiences" },
     previous: { name: "Botpress", url: "https://botpress.com" },
   },
   links: {

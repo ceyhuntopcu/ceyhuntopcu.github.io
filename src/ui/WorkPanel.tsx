@@ -7,7 +7,7 @@ export function WorkPanel() {
     <ol className="flex flex-col gap-7">
       {work.map((job, i) => (
         <li
-          key={job.company}
+          key={`${job.company}-${job.role}`}
           className="grid grid-cols-[14px_minmax(0,1fr)] gap-3.5"
         >
           <span

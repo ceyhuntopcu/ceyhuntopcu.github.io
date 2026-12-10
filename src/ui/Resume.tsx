@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { now } from "../content/now";
 import { profile } from "../content/profile";
 import { earlierProjects, projects } from "../content/projects";
+import { skills, summary } from "../content/skills";
 import { work } from "../content/work";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -41,11 +42,23 @@ export function Resume() {
               LinkedIn
             </a>
           </div>
+          <p className="max-w-[680px] text-[16px] leading-relaxed text-ink-soft">{summary}</p>
         </header>
+
+        <Section title="Skills">
+          <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-2 text-[15px]">
+            {skills.map((s) => (
+              <div key={s.label} className="contents">
+                <dt className="font-black">{s.label}</dt>
+                <dd className="text-ink-soft">{s.items}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
 
         <Section title="Experience">
           {work.map((job) => (
-            <article key={job.company} className="flex flex-col gap-2">
+            <article key={`${job.company}-${job.role}`} className="flex flex-col gap-2">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <h3 className="text-xl font-black">{job.company}</h3>
                 <span className="font-semibold text-ink-soft">{job.role}</span>

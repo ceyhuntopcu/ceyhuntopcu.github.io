@@ -40,8 +40,8 @@ export const projects: Project[] = [
     name: "YATA",
     caption: "yet another tinder app",
     description:
-      "A money-awareness phone app. Swipe through your transactions Tinder-style and get a nudge when a spending app opens.",
-    story: "Includes a custom Android plugin that detects the foreground app in real time.",
+      "A cross-platform money-awareness app (iOS, Android, web). Swipe through your transactions Tinder-style, link your bank with Plaid, and get a nudge when a spending app opens.",
+    story: "A 4-step onboarding with haptics and progressive permissions, plus a custom Android plugin that detects spending apps in real time to send context-aware nudges.",
     tech: "Ionic React · Capacitor · Java · Plaid",
     repo: "https://github.com/AugustDG/yet-another-tinder-app",
     tint: "#d9a0a0",
@@ -60,4 +60,4 @@ export const projects: Project[] = [
 ];
 
 export const earlierProjects =
-  "Before these: OpusWeb, an ERP my capstone team shipped to a real translation company, and Butler, a condo management app for tenants and building admins.";
+  "Before these: OpusWeb, a microservices ERP my capstone team built for BG Communications to run translation work (clients, HR, projects and invoicing), and Butler, a MERN condo management app with reservations, finances, real-time notifications and role-based access.";
