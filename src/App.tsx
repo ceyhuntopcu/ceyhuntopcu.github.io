@@ -125,11 +125,13 @@ export default function App() {
               <span className="relative inline-flex size-2 rounded-full bg-[#8fb38f]" />
             </span>
             <span>
-              <span className="font-bold text-cream">Right now:</span> building AI features at {job.name} · house music on
-              {weather ? ` · ${weather.short}` : ""}
+              <span className="font-bold text-cream">Right now:</span> building AI features at {job.name}
             </span>
           </p>
-          <p className="hidden font-hand text-[22px] font-bold leading-none text-latte lg:block">or click anything in the room ↘</p>
+          <div className="hidden flex-col gap-2.5 lg:flex">
+            <p className="font-hand text-[22px] font-bold leading-none text-latte">or poke around my room ↘</p>
+            <ObjectList variant="grid" selected={selected} onSelect={setSelected} />
+          </div>
         </section>
 
         <section aria-label="My room" className="flex min-w-0 flex-col gap-3">
