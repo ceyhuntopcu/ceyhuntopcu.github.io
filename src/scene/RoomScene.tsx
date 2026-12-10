@@ -4,12 +4,14 @@ import "./room.css";
 import { roomObjects, type PanelId, type RoomObject, type RoomObjectId } from "../content/room";
 import type { Light } from "./light";
 import { ObjectNote } from "./ObjectNote";
+import type { Weather } from "./useMontrealWeather";
 
 const Room3D = lazy(() => import("./Room3D"));
 
 interface RoomSceneProps {
   light: Light;
   snow: boolean;
+  weather: Weather | null;
   selected: RoomObjectId | null;
   onSelect: (id: RoomObjectId | null) => void;
   onOpen: (panel: PanelId) => void;
@@ -48,7 +50,7 @@ function notePosition(o: RoomObject): CSSProperties {
 }
 
 /** The flat room: SVG art, a pin per object, and a note for the selected one. */
-function Room2D({ light, snow, selected, onSelect, onOpen }: RoomSceneProps) {
+function Room2D({ light, snow, weather, selected, onSelect, onOpen }: RoomSceneProps) {
   const current = roomObjects.find((o) => o.id === selected);
 
   return (
@@ -85,6 +87,7 @@ function Room2D({ light, snow, selected, onSelect, onOpen }: RoomSceneProps) {
       {current && (
         <ObjectNote
           object={current}
+          extra={current.id === "window" ? weather?.line : undefined}
           onOpen={onOpen}
           className="absolute z-10 hidden w-[252px] lg:flex"
           style={notePosition(current)}

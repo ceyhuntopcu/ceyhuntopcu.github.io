@@ -5,6 +5,7 @@ import { isSnowSeason, lightFor, type Light } from "./scene/light";
 import { ObjectNote } from "./scene/ObjectNote";
 import { RoomScene } from "./scene/RoomScene";
 import { useMontrealTime } from "./scene/useMontrealTime";
+import { useMontrealWeather } from "./scene/useMontrealWeather";
 import { CommandMenu, type Command } from "./ui/CommandMenu";
 import { ContactPanel } from "./ui/ContactPanel";
 import { Header } from "./ui/Header";
@@ -20,6 +21,7 @@ const LIGHTS: Light[] = ["night", "golden", "day"];
 
 export default function App() {
   const time = useMontrealTime();
+  const weather = useMontrealWeather();
   const [selected, setSelected] = useState<RoomObjectId | null>(null);
   // #projects or #projects/<slug> opens the corkboard straight away, so project pages can be shared
   const [panel, setPanel] = useState<PanelId | null>(() => (window.location.hash.startsWith("#projects") ? "projects" : null));
@@ -67,7 +69,7 @@ export default function App() {
       <Header clock={time.clock} onOpenMenu={() => setMenuOpen(true)} />
 
       <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-[minmax(0,1fr)] content-start items-start gap-6 px-4 pb-10 sm:px-8 lg:grid-cols-[minmax(0,520px)_minmax(0,760px)] lg:justify-between lg:gap-10 lg:px-14">
-        <section className="flex min-w-0 flex-col gap-5 pt-2 lg:pt-10">
+        <section className="rise-in flex min-w-0 flex-col gap-5 pt-2 lg:pt-10">
           <p className="font-hand text-[26px] font-bold leading-none text-honey">come in, it's warm in here</p>
           <h1 className="text-[clamp(2.5rem,6vw,4.75rem)] font-black leading-[0.98] tracking-[-0.03em]">
             Hi, I'm Ceyhun.
@@ -93,14 +95,15 @@ export default function App() {
         <section aria-label="My room" className="flex min-w-0 flex-col gap-3">
           <RoomScene
             light={lightOverride && LIGHTS.includes(lightOverride) ? lightOverride : lightFor(time.hour, time.month)}
-            snow={isSnowSeason(time.month)}
+            snow={weather ? weather.kind === "snow" : isSnowSeason(time.month)}
+            weather={weather}
             selected={selected}
             onSelect={setSelected}
             onOpen={setPanel}
           />
           <div className="flex flex-col gap-3 lg:hidden">
             <ObjectList variant="chips" selected={selected} onSelect={setSelected} />
-            {current && <ObjectNote object={current} onOpen={setPanel} />}
+            {current && <ObjectNote object={current} extra={current.id === "window" ? weather?.line : undefined} onOpen={setPanel} />}
           </div>
         </section>
       </main>
