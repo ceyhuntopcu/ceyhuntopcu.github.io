@@ -17,10 +17,11 @@ npm run build      # production build into dist/
 
 All copy lives in `src/content/` — no component changes needed:
 
-- `profile.ts` — name, role, links, email
-- `work.ts` — the work timeline
-- `projects.ts` — projects
-- `now.ts` — the "off hours" section (meant to change often)
+- `profile.ts` — name, pronunciation, intro, links, email
+- `work.ts` — the work timeline (monitor panel and résumé)
+- `projects.ts` — the corkboard polaroids and résumé projects
+- `room.ts` — what each object in the room says, and its pin position
+- `now.ts` — the "off hours" line on the résumé
 
 ## Deploy
 
@@ -30,6 +31,10 @@ and build on pushes and pull requests.
 
 ## Details worth knowing
 
-- Light/dark theme follows the system, toggleable, persisted in `localStorage`.
-- The background tint shifts with the visitor's time of day (dawn/day/dusk/night).
-- There is a konami code. ↑ ↑ ↓ ↓ ← → ← → b a
+- The home page is a cozy isometric room. Each object opens a section.
+- The room is lit by the real time in Montréal (night, golden hour, day), and
+  it snows past the window from November to March.
+- The room art is generated: edit `scripts/room-svg.py`, then run
+  `python3 scripts/room-svg.py src/scene/room.svg`. Pin positions it prints
+  go in `src/content/room.ts`.
+- `/resume/` is the plain, one-page version.
