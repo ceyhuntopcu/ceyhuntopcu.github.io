@@ -54,7 +54,7 @@ export const roomObjects: RoomObject[] = [
     id: "music",
     name: "Turntable",
     kicker: "music",
-    body: "Mostly house. Something is always spinning while I code.",
+    body: "Mostly house music. Something is always spinning while I code.",
     pin: { left: 34.1, top: 38.6 },
     anchor: [1.0, 4.4, 3.0],
     dot: "#e8c27a",
