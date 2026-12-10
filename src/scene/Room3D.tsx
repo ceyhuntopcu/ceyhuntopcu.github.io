@@ -302,13 +302,15 @@ function Scene({ light, snow, selected, onSelect, onHover, spots }: SceneProps) 
         color={c.window.color}
         intensity={c.window.intensity}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
         shadow-camera-left={-10}
         shadow-camera-right={10}
         shadow-camera-top={10}
         shadow-camera-bottom={-10}
       />
-      {c.lamp > 0 && <pointLight position={at([2.65, 0.9, 3.6])} color="#ffb86b" intensity={c.lamp} distance={11} castShadow />}
+      {c.lamp > 0 && <pointLight position={at([2.65, 0.9, 3.6])} color="#ffb86b" intensity={c.lamp} distance={11} castShadow shadow-bias={-0.002} shadow-normalBias={0.04} />}
       {night && <pointLight position={at([4.9, 1.6, 4.1])} color="#ffd9a8" intensity={10} distance={6} />}
 
       {/* shell */}
@@ -368,11 +370,12 @@ function Scene({ light, snow, selected, onSelect, onHover, spots }: SceneProps) 
       </Hit>
 
       {/* bookshelf */}
-      <B p={[0.02, 0.4, 0]} s={[0.1, 2.4, 5.4]} color="#4f3322" />
+      {/* parts never share a face, so nothing z-fights */}
+      <B p={[0.02, 0.5, 0]} s={[0.1, 2.2, 5.39]} color="#4f3322" />
       <B p={[0.02, 0.4, 0]} s={[1.0, 0.1, 5.4]} color="#5e3e28" />
       <B p={[0.02, 2.7, 0]} s={[1.0, 0.1, 5.4]} color="#5e3e28" />
-      {[0, 1.35, 2.65, 3.95, 5.3].map((z) => (
-        <B key={z} p={[0.02, 0.4, z]} s={[1.0, 2.4, 0.1]} color="#6b4630" />
+      {[0.005, 1.35, 2.65, 3.95, 5.3].map((z) => (
+        <B key={z} p={[0.12, 0.5, z]} s={[0.89, 2.2, 0.095]} color="#6b4630" />
       ))}
       <Books />
 

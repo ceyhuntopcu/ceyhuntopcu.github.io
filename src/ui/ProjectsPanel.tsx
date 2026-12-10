@@ -140,7 +140,7 @@ export function ProjectsPanel({ initial }: { initial?: string }) {
   const show = (p: Project | null) => {
     setOpen(p);
     history.replaceState(null, "", p ? `#projects/${p.slug}` : "#projects");
-    root.current?.closest("dialog")?.scrollTo({ top: 0 });
+    root.current?.parentElement?.scrollTo({ top: 0 });
   };
 
   useEffect(() => {
