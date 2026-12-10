@@ -23,7 +23,18 @@ export function Resume() {
           <a href="/" className="inline-flex min-h-11 items-center text-[15px] font-extrabold text-rust hover:underline">
             ← back to my room
           </a>
-          <span className="font-hand text-[22px] leading-none text-ink-faint">the no-frills version</span>
+          <a
+            href="/Ceyhun_Topcu_Resume.pdf"
+            download
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-extrabold text-paper transition-transform hover:-translate-y-px"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 4v11" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 20h14" />
+            </svg>
+            Download PDF
+          </a>
         </div>
 
         <header className="flex flex-col gap-3">

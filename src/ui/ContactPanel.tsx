@@ -38,6 +38,9 @@ export function ContactPanel() {
         <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="hover:underline">
           LinkedIn ↗
         </a>
+        <a href="/Ceyhun_Topcu_Resume.pdf" download className="hover:underline">
+          CV (PDF) ↓
+        </a>
       </div>
     </div>
   );

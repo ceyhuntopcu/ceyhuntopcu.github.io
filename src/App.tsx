@@ -50,6 +50,7 @@ export default function App() {
       { group: "go to", label: "Sports", hint: "the basketball", run: look("sports") },
       { group: "do something", label: "Copy my email", hint: "clipboard", run: () => void navigator.clipboard?.writeText(profile.email) },
       { group: "do something", label: "Just the résumé", hint: "plain page", run: () => window.location.assign("/resume/") },
+      { group: "do something", label: "Download my CV", hint: "PDF", run: () => window.location.assign("/Ceyhun_Topcu_Resume.pdf") },
       { group: "do something", label: sounds.on ? "Turn off cozy sounds" : "Turn on cozy sounds", hint: "wind + vinyl", run: sounds.toggle },
       { group: "for fun", label: "Check on the cat", hint: "gently", run: look("cat") },
     ];
