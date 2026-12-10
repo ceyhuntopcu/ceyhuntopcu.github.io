@@ -48,7 +48,7 @@ export const work: WorkEntry[] = [
     period: "jan 2023 — may 2023",
     summary: "Live-video infrastructure.",
     highlights: [
-      "Automated CI/CD workflows in Python and Node.js, cutting manual deployment effort by 40%.",
+      "Automated CI/CD workflows in Python and Node.js, replacing manual deployment steps.",
       "Ran a cloud cost analysis that found optimization opportunities across the infrastructure.",
     ],
     tech: "Python · Node.js · Postman",
@@ -60,8 +60,8 @@ export const work: WorkEntry[] = [
     period: "sep 2022 — jan 2023",
     summary: "Testing for live-video backend services.",
     highlights: [
-      "Designed API test suites for backend services, reducing production defects by 25%.",
-      "Automated QA in Azure DevOps and TeamCity, making the pipeline 30% more efficient.",
+      "Designed API test suites for backend services, catching regressions before release.",
+      "Automated QA runs in Azure DevOps and TeamCity pipelines.",
     ],
     tech: "Azure DevOps · TeamCity · Postman",
   },
