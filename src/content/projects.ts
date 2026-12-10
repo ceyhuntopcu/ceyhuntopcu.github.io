@@ -23,6 +23,7 @@ export const projects: Project[] = [
     tech: "Next.js · Neon Postgres · Drizzle · Auth.js · Vercel",
     repo: "https://github.com/ceyhuntopcu/expense-tracker",
     tint: "#9cc5a1",
+    clip: { video: "/clips/ledger.webm", poster: "/clips/ledger.jpg", shape: "wide" },
   },
   {
     name: "The Art Library",
