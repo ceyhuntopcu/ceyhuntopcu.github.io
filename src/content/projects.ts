@@ -7,8 +7,10 @@ export interface Project {
   story: string;
   tech: string;
   repo?: string;
-  /** polaroid photo tint until the real clip is in */
+  /** polaroid photo tint behind the clip */
   tint: string;
+  /** short muted loop + still, under public/clips/ */
+  clip?: { video: string; poster: string; shape: "wide" | "phone" };
 }
 
 export const projects: Project[] = [
@@ -31,6 +33,7 @@ export const projects: Project[] = [
     tech: "Next.js · TypeScript",
     repo: "https://github.com/ceyhuntopcu/the-art-library",
     tint: "#e8c27a",
+    clip: { video: "/clips/art-library.webm", poster: "/clips/art-library.jpg", shape: "wide" },
   },
   {
     name: "YATA",

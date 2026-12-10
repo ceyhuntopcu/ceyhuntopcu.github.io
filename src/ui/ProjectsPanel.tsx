@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { earlierProjects, projects, type Project } from "../content/projects";
 
 const SWIPE_DISTANCE = 110;
+const calm = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The corkboard: swipe right on a polaroid for its story, left to skip. */
 export function ProjectsPanel() {
@@ -80,10 +81,24 @@ export function ProjectsPanel() {
             >
               <div className="absolute -top-3.5 left-1/2 h-7 w-[110px] -translate-x-1/2 -rotate-3 bg-honey/75" />
               <div
-                className="grid h-[290px] shrink-0 place-items-center rounded-sm px-6 text-center"
+                className="relative grid h-[290px] shrink-0 place-items-center overflow-hidden rounded-sm px-6 text-center"
                 style={{ background: current.tint }}
               >
-                <p className="font-hand text-5xl font-bold leading-none text-ink/80">{current.caption}</p>
+                {current.clip ? (
+                  <video
+                    key={current.clip.video}
+                    src={calm ? undefined : current.clip.video}
+                    poster={current.clip.poster}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    aria-label={`${current.name}: ${current.caption}`}
+                    className={`pointer-events-none h-full ${current.clip.shape === "phone" ? "w-auto rounded-xl shadow-lg" : "w-full object-cover object-top"}`}
+                  />
+                ) : (
+                  <p className="font-hand text-5xl font-bold leading-none text-ink/80">{current.caption}</p>
+                )}
               </div>
               <p className="font-hand text-[34px] font-bold leading-none">{current.name}</p>
               <p className="text-[15.5px] leading-normal text-ink-soft">{current.description}</p>
