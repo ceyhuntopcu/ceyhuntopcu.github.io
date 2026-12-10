@@ -18,12 +18,13 @@ export const work: WorkEntry[] = [
     current: true,
     summary: "A Series B enterprise event management platform, building AI-native product experiences.",
     highlights: [
-      "Building the new AI-native V2 web app end to end, replacing the legacy frontend with a redesigned, faster experience.",
-      "Developing the in-app AI agent: tool calling, retrieval, and prompt and evaluation workflows that improve answer quality and speed.",
-      "Shipping checklists and automation tools used by both clients and the Customer Success team, cutting manual work across onboarding and account operations.",
-      "Working across the whole stack: database schema and migrations, backend APIs, frontend UI and agent orchestration.",
+      "Built much of the attendee-facing event platform: event site, registration and survey builders, ticketing, guest lists, hotel requests and agendas.",
+      "Rebuilt checklists with templates, automatic due dates, spreadsheet import and AI-drafted reminders, used by clients and the Customer Success team.",
+      "Shipped email campaigns and company branding settings.",
+      "Built AI features: an admin AI chat for events, plan-builder memory with evals, and AI summaries for the Slack digest.",
+      "Built shared UI building blocks used across the app.",
     ],
-    tech: "TypeScript · React · Next.js · tRPC · PostgreSQL · Drizzle · LangChain · Temporal · Vercel",
+    tech: "TypeScript · React · Next.js · tRPC · PostgreSQL · Drizzle · LangChain · Temporal · Resend · Vercel",
   },
   {
     company: "Botpress",
