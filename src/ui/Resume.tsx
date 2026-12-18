@@ -21,7 +21,7 @@ export function Resume() {
       <div className="mx-auto flex max-w-[800px] flex-col gap-11 px-6 pb-20 pt-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <a href="/" className="inline-flex min-h-11 items-center text-[15px] font-extrabold text-rust hover:underline">
-            ← back to my room
+            ← back to my portfolio
           </a>
           <a
             href="/Ceyhun_Topcu_Resume.pdf"

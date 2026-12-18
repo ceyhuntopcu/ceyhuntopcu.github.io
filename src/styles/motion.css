@@ -1,0 +1,184 @@
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+  .running .eq i:nth-child(2n) {
+    transform: scaleY(0.98);
+  }
+}
+
+::view-transition-group(feature) {
+  animation-duration: 0.46s;
+  animation-timing-function: cubic-bezier(0.2, 0.74, 0.15, 1);
+}
+::view-transition-old(feature),
+::view-transition-new(feature) {
+  height: 100%;
+  object-fit: cover;
+  overflow: hidden;
+  border-radius: 15px;
+  animation-duration: 0.38s;
+}
+::view-transition-group(root) {
+  animation-duration: 0.24s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes settle {
+    from {
+      opacity: 0;
+      translate: 0 7px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  .welcome .face,
+  .welcome h1,
+  .intro-copy,
+  .deck-actions {
+    animation: settle 0.48s var(--ease) backwards;
+  }
+  .welcome h1 {
+    animation-delay: 0.035s;
+  }
+  .intro-copy {
+    animation-delay: 0.065s;
+  }
+  .deck-actions {
+    animation-delay: 0.12s;
+  }
+  .pass,
+  .reel {
+    animation: settle 0.42s var(--ease) backwards;
+  }
+  .pass.day,
+  .reel:nth-child(2) {
+    animation-delay: 0.045s;
+  }
+  .reel:nth-child(3) {
+    animation-delay: 0.075s;
+  }
+  .toast,
+  .success,
+  .sandbox > .demo,
+  .window,
+  .deck-mini {
+    animation: settle 0.3s var(--ease);
+  }
+  @keyframes swap {
+    from {
+      opacity: 0.4;
+      translate: 0 4px;
+    }
+  }
+  .step-window .changed,
+  .role-page.changed,
+  .history-list.changed,
+  .window video {
+    animation: swap 0.26s var(--ease);
+  }
+  .step-controls {
+    gap: 0;
+  }
+  .back-step {
+    transition:
+      opacity 0.18s,
+      margin-right 0.24s var(--ease),
+      width 0.24s var(--ease);
+    margin-right: 10px;
+  }
+  .step-controls .back-step[hidden] {
+    display: grid !important;
+    width: 0;
+    opacity: 0;
+    margin-right: 0;
+    visibility: hidden;
+  }
+  .work-action {
+    min-width: 0;
+  }
+  .step-title,
+  .work-action {
+    text-wrap: balance;
+  }
+  .deck-actions .explore {
+    transition:
+      box-shadow 0.3s var(--ease),
+      scale 0.24s var(--ease);
+  }
+  .deck-actions .explore:hover {
+    box-shadow:
+      0 4px 12px #0002,
+      inset 0 1px 1px #fff3;
+  }
+  .pass:active:not(.hit, .object) {
+    transform: rotate(var(--angle)) scale(0.99);
+  }
+  .reel:active {
+    scale: 0.99;
+  }
+  .pass,
+  .reel {
+    transition-timing-function: var(--ease);
+  }
+  .notes .row a {
+    transition: opacity 0.18s;
+  }
+  .notes .row a:hover {
+    opacity: 0.65;
+  }
+  .notes summary::before {
+    transition: transform 0.25s var(--ease);
+  }
+  .notes details {
+    interpolate-size: allow-keywords;
+  }
+  .notes details::details-content {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      height 0.3s var(--ease),
+      opacity 0.22s,
+      content-visibility 0.3s allow-discrete;
+  }
+  .notes details[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+  .entry,
+  .samples button,
+  .fulfil button,
+  .decision button,
+  .close-notes,
+  .switch {
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      box-shadow 0.23s,
+      transform 0.24s var(--ease);
+  }
+  .close-notes:hover {
+    transform: rotate(8deg);
+    background: #e9e9e9;
+  }
+  .swap-deck:hover,
+  .entry:hover {
+    color: #121212;
+  }
+  .dialog-head button:active,
+  .swap-deck:active {
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog,
+  dialog::backdrop,
+  .notes details::details-content {
+    transition: none !important;
+  }
+}

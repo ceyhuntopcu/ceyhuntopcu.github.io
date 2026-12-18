@@ -15,13 +15,18 @@ npm run build      # production build into dist/
 
 ## Edit content
 
-All copy lives in `src/content/` — no component changes needed:
+The portfolio uses `src/content/`:
 
-- `profile.ts` — name, pronunciation, intro, links, email
-- `work.ts` — the work timeline (monitor panel and résumé)
-- `projects.ts` — the corkboard polaroids and résumé projects
-- `room.ts` — what each object in the room says, and its pin position
-- `now.ts` — the "off hours" line on the résumé
+- `profile.ts` — name, pronunciation, links and email
+- `experience.ts` — company cards, role summaries and engineering stories
+- `projects.ts` — project metadata, source links, videos and posters
+- `demos.ts` — project viewer order, captions, chapters and project notes
+- `work.ts`, `skills.ts` and `now.ts` — résumé details
+
+The introduction is in `src/ui/Home.tsx`. The work simulations are in
+`src/ui/WorkExamples.tsx` and project samples in `src/ui/ProjectSamples.tsx`.
+Both use local sample data. Videos live under `public/clips/`; artwork,
+covers and timeline strips live under `public/portfolio/`.
 
 ## Deploy
 
@@ -31,10 +36,7 @@ and build on pushes and pull requests.
 
 ## Details worth knowing
 
-- The home page is a cozy isometric room. Each object opens a section.
-- The room is lit by the real time in Montréal (night, golden hour, day), and
-  it snows past the window from November to March.
-- The room art is generated: edit `scripts/room-svg.py`, then run
-  `python3 scripts/room-svg.py src/scene/room.svg`. Pin positions it prints
-  go in `src/content/room.ts`.
-- `/resume/` is the plain, one-page version.
+- The landing page opens on experience. Side projects can be linked directly
+  with `/#projects/art-library`, `/#projects/ledger` and `/#projects/yata`.
+- `/resume/` is the plain résumé. `/cv/` is the printable CV.
+- The previous room scene is not imported by the portfolio.
