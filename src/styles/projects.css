@@ -85,14 +85,14 @@
   max-width: 19em;
   text-wrap: pretty;
 }
-.bio button {
+.bio a {
   color: #242527;
   text-decoration: underline;
   text-decoration-color: #c3c3c3;
   text-underline-offset: 0.21em;
   text-decoration-thickness: 1px;
 }
-.bio button:hover {
+.bio a:hover {
   text-decoration-color: currentColor;
 }
 .group-title {

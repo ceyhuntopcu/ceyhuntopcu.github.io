@@ -81,8 +81,11 @@ export function ProjectSidebar({ index, expanded, onSelect, open }: SidebarProps
           </button>
         </div>
         <p className="bio">
-          I’m a software engineer at <button onClick={() => open("planned")}>Planned</button> in Montréal. Here’s
-          what I’ve been building after hours.
+          I’m a software engineer at{" "}
+          <a href={profile.intro.current.url} target="_blank" rel="noopener">
+            {profile.intro.current.name}
+          </a>{" "}
+          in Montréal. Here’s what I’ve been building after hours.
         </p>
       </header>
       <nav className="group projects" aria-label="Project demos">
