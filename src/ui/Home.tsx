@@ -151,13 +151,21 @@ export function Home({ open, showProjects }: { open: OpenRole; showProjects: boo
         <p className="intro-copy">
           {"I’m a software engineer "}
           <span>
-            at <button onClick={() => open("planned")}>Planned</button>.
+            at{" "}
+            <a href={profile.intro.current.url} target="_blank" rel="noopener">
+              {profile.intro.current.name}
+            </a>
+            .
           </span>
           {
             " I work on everything from venue search to the AI assistant that helps teams plan events. Before that, I was a full-stack developer "
           }
           <span>
-            at <button onClick={() => open("bot")}>Botpress</button>,
+            at{" "}
+            <a href={profile.intro.previous.url} target="_blank" rel="noopener">
+              {profile.intro.previous.name}
+            </a>
+            ,
           </span>
           {" working on the platform for building and deploying AI agents."}
         </p>

@@ -119,14 +119,14 @@
 .intro-copy + .intro-copy {
   margin-top: 0.62em;
 }
-.intro-copy button {
+.intro-copy a {
   font-weight: 500;
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: #c9c9cb;
   text-underline-offset: 0.17em;
 }
-.intro-copy button:hover {
+.intro-copy a:hover {
   text-decoration-color: currentColor;
 }
 .reels {
