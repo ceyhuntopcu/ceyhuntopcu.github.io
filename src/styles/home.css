@@ -1,4 +1,5 @@
 .home {
+  overflow-x: clip;
   display: flex;
   min-height: 100svh;
   flex-direction: column;
@@ -473,202 +474,7 @@
     font-size: 15px;
   }
 }
-.passes {
-  width: min(94%, 84vh, 824px);
-  gap: 0.8%;
-  display: flex;
-  justify-content: center;
-  container-type: inline-size;
-  margin: clamp(38px, 6vh, 78px) auto clamp(30px, 5.1vh, 60px);
-  isolation: isolate;
-}
-.night {
-  --accent: #21333a;
-  --surface:
-    linear-gradient(155deg, transparent 32%, #fcfbf429 55%, #ffdba65e),
-    url("/portfolio/clouds.webp") 50% 100% / cover #bfd6e6;
-}
-.day {
-  --accent: #090909;
-  --surface: linear-gradient(118deg, #f8f7f4 5%, #e7e3da);
-}
-button.pass {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  flex: 0 0 49.6%;
-  aspect-ratio: 1.67;
-  border-radius: 2.45cqw;
-  padding: 4cqw;
-  line-height: 1.19;
-  background: var(--surface);
-  color: var(--accent);
-  overflow: hidden;
-  transform: perspective(1000px) rotate(var(--angle));
-  box-shadow:
-    0 1px 2px #10192044,
-    0 4px 7px -3px #10192033,
-    0 15px 25px -10px #0a182644,
-    inset 0 0 0 1px #08112415,
-    inset 0 2px 2px #ffffff3d;
-  outline-offset: 5px;
-  transition:
-    transform 0.42s cubic-bezier(0.2, 0.8, 0.18, 1),
-    box-shadow 0.4s;
-}
-.pass.night {
-  --angle: -5deg;
-  z-index: 1;
-}
-.pass.day {
-  --angle: 5deg;
-}
-.pass::before,
-.pass::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-}
-.pass::before {
-  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.23;
-  mix-blend-mode: overlay;
-}
-.pass::after {
-  background: radial-gradient(ellipse at var(--light, 50%) 10%, #ffffff2e, transparent 65%);
-  opacity: 0;
-  transition: opacity 0.32s;
-}
-.word {
-  width: 19.5cqw;
-  height: 4.45cqw;
-  stroke: none;
-  overflow: visible;
-}
-.night .word {
-  width: 19cqw;
-}
-.pass .word {
-  position: relative;
-}
-.pass.night .cloudbank {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  filter: blur(2px);
-  background:
-    radial-gradient(ellipse 24% 20% at 100% 42%, #fcfbf4bf, transparent),
-    radial-gradient(ellipse 21% 10% at 86% 49%, #fcfbf4bb, transparent),
-    radial-gradient(ellipse 30% 8% at 71% 53%, #fcfbf49c, transparent);
-}
-.cube {
-  position: absolute;
-  height: auto;
-  aspect-ratio: 100/112;
-  z-index: -2;
-  transition: transform 0.64s cubic-bezier(0.18, 0.82, 0.22, 1);
-}
-.cube.large {
-  width: 27%;
-  right: 4%;
-  top: 10%;
-  transform: rotate(13deg);
-}
-.cube.small {
-  width: 13%;
-  right: 33%;
-  top: 41%;
-  transform: rotate(-17deg);
-}
-.cube.tiny {
-  width: 9%;
-  right: 36%;
-  top: -6%;
-  transform: rotate(7deg);
-}
-.day::before {
-  mix-blend-mode: soft-light;
-  opacity: 0.9;
-}
-.night::before {
-  mix-blend-mode: multiply;
-  opacity: 0.12;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .day:hover .large {
-    transform: translateY(-7%) rotate(23deg);
-  }
-  .day:hover .small {
-    transform: translateY(9%) rotate(-27deg);
-  }
-  .pass.night .cloudbank {
-    transition: transform 0.9s ease;
-  }
-  .pass.night:hover .cloudbank {
-    transform: translateX(-5%) scale(1.1);
-  }
-}
-.pass-role {
-  margin-top: auto;
-  font-size: 2.48cqw;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-}
-.tenure {
-  margin-top: 0.65cqw;
-  opacity: 0.8;
-  font-size: 1.98cqw;
-  letter-spacing: -0.012em;
-}
-.open-mark {
-  position: absolute;
-  bottom: 3.25cqw;
-  right: 3.2cqw;
-  width: 5.3cqw;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--accent);
-  color: white;
-  box-shadow: 0 0 0 1px #ffffff66;
-  transition:
-    background 0.25s,
-    color 0.25s;
-}
-.day .open-mark {
-  border-radius: 24%;
-  box-shadow: none;
-}
-.open-mark svg {
-  width: 55%;
-  height: 55%;
-  stroke-width: 2;
-  transition: transform 0.28s;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .pass:is(:hover, :focus-visible) {
-    transform: perspective(1000px) translateY(-2.3cqw) rotate(0) rotateY(var(--tilt, 0deg)) scale(1.025);
-    box-shadow:
-      0 1px 2px #10192044,
-      0 5px 10px -3px #10192022,
-      0 25px 38px -12px #0a182657,
-      inset 0 0 0 1px #08112415,
-      inset 0 2px 2px #ffffff3d;
-    z-index: 3;
-  }
-  .pass:hover::after {
-    opacity: 1;
-  }
-  .pass:hover .open-mark svg {
-    transform: translateX(2px);
-  }
-}
+
 .deck-actions,
 .swap-deck {
   display: flex;
@@ -704,7 +510,7 @@ button.pass {
   transition: transform 0.3s;
   box-shadow: 0 1px 2px #1424383b;
 }
-.deck-mini :is(.night, .day) {
+.deck-mini :is(.broadcast, .night, .day) {
   background: var(--surface);
 }
 .deck-mini span:first-child {
@@ -726,51 +532,6 @@ button.pass {
 }
 
 @media (max-width: 700px) {
-  .passes {
-    width: 98%;
-    margin: 36px 0 31px;
-  }
-  button.pass {
-    aspect-ratio: 1.18;
-    padding: 4cqw 3.4cqw 4.5cqw;
-    border-radius: 3.4cqw;
-  }
-  .pass.day {
-    padding-left: 4.15cqw;
-  }
-  .pass .word {
-    width: 31cqw;
-    height: 7cqw;
-  }
-  .night .word {
-    width: 29cqw;
-  }
-  .pass-role {
-    font-size: 3.82cqw;
-  }
-  .tenure {
-    font-size: 3.34cqw;
-    margin-top: 1.1cqw;
-  }
-  .open-mark {
-    width: 7cqw;
-    bottom: 16cqw;
-    right: 3.8cqw;
-  }
-  .cube.large {
-    width: 24%;
-    right: 24%;
-    top: 29%;
-  }
-  .cube.small {
-    top: 42%;
-    right: 58%;
-    width: 12%;
-  }
-  .cube.tiny {
-    top: 16%;
-    right: -2%;
-  }
   .deck-actions {
     gap: 16px;
   }
@@ -800,11 +561,7 @@ button.pass {
     display: none;
   }
 }
-@media (max-height: 725px) and (min-width: 701px) {
-  .passes {
-    margin: 30px 0;
-  }
-}
+
 .welcome .reels {
   width: min(94%, 84vh, 824px);
   aspect-ratio: 3.367;
@@ -818,11 +575,38 @@ button.pass {
 }
 @media (max-width: 700px) {
   .welcome .reels {
-    width: 98%;
-    aspect-ratio: 2.378;
-    margin: 36px 0 31px;
+    width: min(100%, 420px);
+    align-items: center;
+    aspect-ratio: 2.2;
+    margin: 28px 0 45px;
   }
   .welcome .reel {
     width: 50%;
+  }
+  .welcome .face {
+    width: clamp(58px, 8vh, 80px);
+  }
+  .welcome h1 {
+    margin: 15px 0 10px;
+  }
+}
+@media (max-width: 700px) and (max-height: 740px) {
+  .welcome {
+    padding: 12px 0 14px;
+  }
+  .topline {
+    padding-top: 5px;
+  }
+  .welcome h1 {
+    margin: 11px 0 8px;
+  }
+  .welcome .face {
+    width: 47px;
+  }
+}
+@media (min-width: 701px) and (max-height: 800px) {
+  .welcome {
+    padding-top: 2.2vh;
+    padding-bottom: 24px;
   }
 }

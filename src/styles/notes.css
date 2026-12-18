@@ -220,7 +220,7 @@ dialog.case-study[open] {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--tabs), 1fr);
   padding: 4px;
   background: #f1f1f1;
   border-radius: 24px;
@@ -230,7 +230,7 @@ dialog.case-study[open] {
   content: "";
   position: absolute;
   inset: 4px auto 4px 4px;
-  width: calc((100% - 8px) / 3);
+  width: calc((100% - 8px) / var(--tabs));
   background: white;
   box-shadow:
     0 1px 4px #15151c1f,
@@ -260,6 +260,61 @@ dialog.case-study[open] {
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+.career-notes .signal-banner .signal {
+  left: 35%;
+  width: 72%;
+}
+.career-notes {
+  max-width: 746px;
+  padding: 24px 26px 30px;
+  margin: auto;
+}
+.career-notes .signal-banner {
+  background: var(--surface);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 0 5%;
+  height: 115px;
+  display: flex;
+  align-items: center;
+}
+.signal-banner .word {
+  width: min(37%, 200px);
+  height: 36px;
+  stroke: none;
+}
+.career-notes > p {
+  margin: 18px 0;
+}
+.career-notes section {
+  border-top: 1px solid #eaeaea;
+  padding: 15px 0;
+}
+.career-notes section h3:first-child {
+  margin: 0;
+  font-size: 16px;
+}
+.career-notes section p {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+.career-notes .row {
+  margin-top: 4px;
+  font-size: 14px;
+}
+@media (max-width: 820px) {
+  .career-notes {
+    padding: 19px;
+  }
+  .career-notes .signal-banner {
+    height: 86px;
+  }
+  .signal-banner .word {
+    width: 44%;
+  }
 }
 .history-list {
   max-width: 680px;
@@ -559,11 +614,14 @@ dialog.case-study[open] {
   .case-study .job-tabs {
     margin: 0 auto 0 0;
     flex: 1;
-    max-width: 330px;
+    max-width: 390px;
+  }
+  .case-study .close-notes {
+    flex: none;
   }
   .job-tabs button {
-    padding: 0 4px;
-    font-size: 13px;
+    padding: 0 1px;
+    font-size: clamp(11px, 3.14vw, 13px);
     height: 35px;
   }
   .role-page {

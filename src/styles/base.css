@@ -67,7 +67,7 @@ button {
   cursor: pointer;
   background: transparent;
 }
-button:active:not(.hit, .object) {
+button:active:not(.hit, .object, .pass) {
   transform: scale(0.973);
 }
 svg {

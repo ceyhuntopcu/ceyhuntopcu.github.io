@@ -1,6 +1,7 @@
-import { useEffect, useState, type PointerEvent } from "react";
+import { useEffect, useState } from "react";
 import { demos } from "../content/demos";
-import { roles, type Role } from "../content/experience";
+import { carouselRoles, type Company } from "../content/experience";
+import { ExperienceCarousel } from "./ExperienceCarousel";
 import { profile } from "../content/profile";
 import { Icon } from "./Icons";
 import { reducedMotion } from "./motion";
@@ -47,44 +48,7 @@ function MontrealClock() {
   );
 }
 
-type OpenRole = (key: Role["key"]) => void;
-function WorkPass({ role, open }: { role: Role; open: OpenRole }) {
-  const planned = role.key === "planned";
-  function tilt(event: PointerEvent<HTMLButtonElement>) {
-    if (event.pointerType !== "mouse" || reducedMotion()) return;
-    const card = event.currentTarget,
-      rect = card.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width;
-    card.style.setProperty("--light", x * 100 + "%");
-    card.style.setProperty("--tilt", (x - 0.5) * 8 + "deg");
-  }
-  return (
-    <button
-      className={"pass " + (planned ? "night" : "day")}
-      onPointerMove={tilt}
-      aria-haspopup="dialog"
-      onClick={() => open(role.key)}
-    >
-      {planned ? (
-        <span className="cloudbank" aria-hidden="true" />
-      ) : (
-        ["large", "small", "tiny"].map((size) => (
-          <svg key={size} className={"cube " + size} aria-hidden="true">
-            <use href="#cube" />
-          </svg>
-        ))
-      )}
-      <svg className="word" role="img" aria-label={role.company}>
-        <use href={"#" + role.key + "-word"} />
-      </svg>
-      <span className="pass-role">{role.role}</span>
-      <span className="tenure">{role.period}</span>
-      <span className="open-mark">
-        <Icon name="go-work" />
-      </span>
-    </button>
-  );
-}
+type OpenRole = (key: Company) => void;
 
 function Reel({ index }: { index: number }) {
   const project = demos[index];
@@ -124,6 +88,7 @@ function Reel({ index }: { index: number }) {
 
 export function Home({ open, showProjects }: { open: OpenRole; showProjects: boolean }) {
   const [sideProjects, setSideProjects] = useState(showProjects);
+  const [index, setIndex] = useState(() => carouselRoles.findIndex((role) => role.key === "planned"));
   return (
     <section className="home" aria-labelledby="hello">
       <nav className="topline" aria-label="About Ceyhun">
@@ -179,11 +144,7 @@ export function Home({ open, showProjects }: { open: OpenRole; showProjects: boo
             ))}
           </div>
         ) : (
-          <div className="passes" aria-label="Work experience" role="group">
-            {roles.map((role) => (
-              <WorkPass key={role.key} role={role} open={open} />
-            ))}
-          </div>
+          <ExperienceCarousel index={index} onSelect={setIndex} onOpen={open} />
         )}
         <div className="deck-actions">
           {sideProjects ? (
@@ -191,13 +152,13 @@ export function Home({ open, showProjects }: { open: OpenRole; showProjects: boo
               Explore projects <Icon name="go-work" />
             </a>
           ) : (
-            <button className="explore" onClick={() => open("planned")}>
+            <button className="explore" onClick={() => open(carouselRoles[index].key)}>
               Explore experience <Icon name="go-work" />
             </button>
           )}
           <button className="swap-deck" onClick={() => setSideProjects(!sideProjects)}>
             <span className="deck-mini" key={String(sideProjects)} aria-hidden="true">
-              {(sideProjects ? ["night", "day"] : ["w1", "w0", "w2"]).map((c) => (
+              {(sideProjects ? ["broadcast", "night", "day"] : ["w1", "w0", "w2"]).map((c) => (
                 <span key={c} className={c} />
               ))}
             </span>

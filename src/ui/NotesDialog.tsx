@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { roles, earlierRoles, type Role, type ExperienceTab } from "../content/experience";
+import { roles, haivision, earlierRoles, type Role, type ExperienceTab } from "../content/experience";
 import { profile } from "../content/profile";
 import type { Demo } from "../content/demos";
 import { GuestRequests, IntegrationsHub } from "./WorkExamples";
@@ -45,10 +45,45 @@ function History() {
             {job.company} <small>{job.period}</small>
           </h3>
           <span className="role">{job.role}</span>
-          {job.summary && <p>{job.summary}</p>}
+          {"summary" in job && <p>{job.summary}</p>}
         </article>
       ))}
       <ProfileLinks />
+    </>
+  );
+}
+
+function Internships() {
+  return (
+    <>
+      <div className="broadcast signal-banner">
+        <svg className="word" role="img" aria-label={haivision.company}>
+          <use href="#hai-word" />
+        </svg>
+        <svg className="signal" aria-hidden="true">
+          <use href="#wave" />
+        </svg>
+      </div>
+      <p>I spent two internships at Haivision, working on the software behind live video.</p>
+      {haivision.internships.map((job) => (
+        <section key={job.title}>
+          <h3>
+            {job.title} <small>{job.period}</small>
+          </h3>
+          <p>{job.body}</p>
+        </section>
+      ))}
+      <div className="row">
+        <a href={haivision.url} target="_blank" rel="noopener">
+          Haivision ↗
+        </a>
+        <a href={resumeUrl} target="_blank" rel="noopener">
+          Résumé
+        </a>
+        <a href={profile.links.linkedin} target="_blank" rel="noopener">
+          LinkedIn
+        </a>
+      </div>
     </>
   );
 }
@@ -78,6 +113,9 @@ function Experience({ tab, changed }: { tab: ExperienceTab; changed: boolean }) 
           {role.key === "planned" ? <GuestRequests /> : <IntegrationsHub />}
         </section>
       ))}
+      <div className={"career-notes" + motion} hidden={tab !== haivision.key}>
+        <Internships />
+      </div>
       <div className={"history-list" + motion} hidden={tab !== "jobs"}>
         <History />
       </div>
@@ -87,6 +125,7 @@ function Experience({ tab, changed }: { tab: ExperienceTab; changed: boolean }) 
 
 const tabs = [
   ...roles.map(({ key, company }) => ({ key, label: company })),
+  { key: haivision.key, label: haivision.company },
   { key: "jobs", label: "All roles" },
 ] as const;
 
@@ -104,7 +143,7 @@ export function NotesDialog({ initial, demo, trying, onClose, onToggle }: NotesP
   const dialog = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
-  const isWork = page === "planned" || page === "bot" || page === "jobs";
+  const isWork = page !== "project" && page !== "setup" && page !== "menu";
   const title =
     page === "project" ? demo.name : page === "setup" ? "My setup" : page === "menu" ? profile.name : "Experience";
   useLayoutEffect(() => {
@@ -142,7 +181,7 @@ export function NotesDialog({ initial, demo, trying, onClose, onToggle }: NotesP
             className="job-tabs"
             role="group"
             aria-label="Experience"
-            style={{ "--tab": tabs.findIndex((t) => t.key === page) } as CSSProperties}
+            style={{ "--tab": tabs.findIndex((t) => t.key === page), "--tabs": tabs.length } as CSSProperties}
           >
             {tabs.map(({ key, label }) => (
               <button

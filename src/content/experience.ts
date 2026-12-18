@@ -44,15 +44,33 @@ export const roles = [
     ],
   },
 ] as const;
+export const haivision = {
+  key: "hai",
+  company: "Haivision",
+  url: "https://www.haivision.com/",
+  period: "Sep 2022 – May 2023",
+  role: "Testing & DevOps Intern",
+  summary:
+    "I spent two internships working on live video software at Haivision. I started out testing the APIs behind it, then moved to the cloud team to automate deployments.",
+  internships: [
+    {
+      title: "Software Development Engineer in Test Intern",
+      period: "Sep 2022 – Jan 2023",
+      body: "I wrote tests for the APIs behind our live video services. I set them up to run automatically in Azure DevOps and TeamCity so we could catch regressions before a release.",
+    },
+    {
+      title: "Cloud DevOps Intern",
+      period: "Jan 2023 – May 2023",
+      body: "I moved to the cloud team and wrote Python and Node.js scripts to replace manual deployment steps. I also dug into our cloud spending to find places where we could cut costs.",
+    },
+  ],
+} as const;
+
+export const carouselRoles = [haivision, ...roles] as const;
 export type Role = (typeof roles)[number];
-export type ExperienceTab = Role["key"] | "jobs";
+export type Company = (typeof carouselRoles)[number]["key"];
+export type ExperienceTab = Company | "jobs";
 export const earlierRoles = [
-  {
-    company: "Haivision",
-    period: "Sep 2022 – May 2023",
-    role: "Software Testing & Cloud DevOps Intern",
-    summary:
-      "I wrote automated tests for live video APIs and replaced manual deployment steps with Python and Node.js scripts.",
-  },
+  { ...haivision, role: "Software Testing & Cloud DevOps Intern" },
   { company: "Concordia University", period: "2020 – 2025", role: "BEng, Software Engineering (Co-op)" },
 ];
